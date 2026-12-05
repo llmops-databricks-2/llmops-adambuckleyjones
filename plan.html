@@ -42,7 +42,8 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16.5px/1.6 var(--body); }
-.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 40px 72px; display: grid; gap: 36px; }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 40px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.wrap > *, .stage > *, .decide > *, .todo li > div, ol.steps li { min-width: 0; }
 header { display: grid; gap: 10px; }
 .eyebrow { font: 600 12.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 h1 { font: 700 clamp(36px, 7vw, 54px)/1.02 var(--display); letter-spacing: .01em; margin: 0; text-wrap: balance; }
@@ -91,6 +92,18 @@ td.sn { font: 700 20px/1.2 var(--display); }
 .nextsteps h2 { color: var(--next); }
 .nextsteps ol { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
 .nextsteps ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.status-key { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; color: var(--muted); }
+.decide { display: grid; gap: 14px; background: var(--surface); border: 2px solid var(--done); border-radius: 10px; padding: 18px 20px; }
+.decide h2 { color: var(--done); }
+.decide ol { margin: 0; padding-left: 22px; display: grid; gap: 14px; }
+.decide .rec { display: block; margin-top: 4px; color: var(--done); font-weight: 600; }
+.todo { display: grid; gap: 12px; }
+.todo h3 { font: 700 20px/1.2 var(--display); margin: 10px 0 0; }
+.todo ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.todo li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.todo li .pill { justify-self: stretch; text-align: center; }
+.todo .hw { color: var(--muted); font-size: 14px; }
+.part { font: 700 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-top: 2px solid var(--line); padding-top: 14px; margin-top: 8px; }
 footer { color: var(--muted); font-size: 14px; }
 </style>
 </head>
@@ -99,23 +112,227 @@ footer { color: var(--muted); font-size: 14px; }
   <header>
     <div class="eyebrow">LLMOps course project · Referee AI</div>
     <h1>Build plan</h1>
-    <p class="lede">Each stage ends with something you can check, and each one is a single pull request. Stages 1–5 are the week 2 data work, due 21 Oct. Stages 6–9 follow the course weeks. Demo day is 25 Nov.</p>
+    <p class="lede">What needs deciding and doing comes first; finished work is at the bottom. Demo day is 25 Nov.</p>
+    <div class="status-key"><span class="pill done">Built</span> done and checked on dev <span class="pill next">Building</span> this week <span class="pill plan">Planned</span> not started</div>
     <p><a href="https://claude.ai/artifact/4UzwdQTspMLCQMTsc8ci8L">Architecture diagrams</a></p>
   </header>
 
-  <section class="nextsteps" id="next">
-    <h2>Next steps (3 Nov)</h2>
+  <section class="decide" id="decide">
+    <h2>Agreed with Maria · Fri 6 Nov</h2>
+    <p>The architecture makes sense; whether it works is for the evaluation to show. The agent (steps 7–11) is no longer blocked.</p>
     <ol>
-      <li><strong>Week 3</strong> (lecture 3: MCP tool calling and agent orchestration): <a href="#stage-6">Stage 6</a>, the agent with tools and memory, on a <code>week3</code> branch from <code>week1</code>. Its PR targets <code>week1</code> and is retargeted to <code>main</code> once #2 merges. The orchestration is with Maria for review; the Genie space and session memory don't depend on it, so they go first.</li>
-      <li><strong>PR #2 is with Basak for review</strong>, posted on Discord on 28 Oct at 9am. It holds weeks 1 and 2 together, as Maria allowed because week 1 was late.</li>
-      <li><strong>The course moved to a new workspace</strong> (<code>dbc-e81ca4d2-f6bd</code>) on 3 Nov. Done: profile re-pointed, jobs redeployed, Lakebase sync and table comments re-run, search experiment gives the same hit rates. Reply in the course channel.</li>
-      <li><strong>Email FA contacts</strong> for past Laws of the Game exam questions as Excel or CSV, last season (2025/26) and this season so far, with permission to use them (draft written 28 Oct). Ask for: question_id, question, options, correct_answer, explanation, law_reference, season. Recheck older seasons against the 2026/27 changes. Keep the file in the volume, out of git.</li>
-      <li><strong>Retrieval follow-ups</strong> from <code>retrieval_experiment.html</code>: hybrid search with <code>websearch_to_tsquery</code> or key terms. <code>MAX_CHUNK_WORDS</code> stays at 400 (an untuned guess, sized for a 512-token model; GTE takes 8,192). Tried 200 on 28 Oct: 168 section chunks, same hit rates, the DOGSO handball question still misses 12.4. Sweep 100/200/400 once the FA questions give a bigger eval set; five questions can't separate them.</li>
-      <li><strong>Stage 3:</strong> <code>law_changes</code> from the law changes file, and <code>scenarios</code> once the FA questions arrive, then their agent tools (<code>get_law_changes</code>, <code>find_similar_scenarios</code>).</li>
-      <li><strong><code>psycopg</code> crashes now and then</strong> on serverless while importing (SIGABRT loading <code>psycopg-binary</code>): <code>synced_tables</code> on 24 Oct, the search experiment on 3 Nov; both passed when re-run. No retry for now: re-run by hand.</li>
-      <li><strong>Set up the Databricks VS Code extension</strong> with profile <code>llmops-course</code> and run something from it.</li>
+      <li><strong>Orchestration.</strong> Code always loads history and searches; the model decides whether to search again or ask Genie.
+        <span class="rec">Agreed.</span></li>
+      <li><strong>Follow-up questions.</strong> Rewrite a follow-up into a standalone question before the search.
+        <span class="rec">Agreed. Later: summarise long conversations too.</span></li>
+      <li><strong>Genie routing.</strong> "Genie only for structured lookups; match situations go to <code>search_laws</code>" belongs in the step 5 system prompt. Blocking Genie in code costs an extra model call.
+        <span class="rec">Prompt first, Laws text stays hidden from Genie; compare with a guardrail if the evaluation shows wrong Genie calls.</span></li>
+      <li><strong>Evaluation.</strong> Before deployment, guardrails at runtime, after deployment. Evaluate each step from the traces (search found the expected Law, guardrail passed), not only the answer. 25 rows is a good start.
+        <span class="rec">Add every failure to the set. No judge alignment (MemAlign): with one reviewer it fits the judge to one person.</span></li>
+      <li><strong>Deployment (week 5).</strong> An app is easier to debug than a serving endpoint; with low load, the UI and the agent can be one app.
+        <span class="rec">One Databricks App. Check the hourly app shutdown with Victor first.</span></li>
+      <li><strong>Knowledge base from past sessions</strong> (distilled into a Lakebase table, reused for similar questions).
+        <span class="rec">Not now: it complicates the architecture a lot.</span></li>
+      <li><strong>Not discussed:</strong> the refusal threshold, which chunks to search, memory permissions.
+        <span class="rec">My recommendations stand: threshold in code; let the evaluation pick the chunks; superuser accepted, least-privilege grants documented in the PR.</span></li>
     </ol>
-    <p><strong>Done so far:</strong></p>
+    <p>Course logistics: workspace access ends about 10 Dec; after that, the Eurostar workspace or a Free or Express Edition workspace. Maria may run a session on React apps with an embedded agent (Mon 9 or 16 Nov, to be confirmed).</p>
+  </section>
+
+  <section class="nextsteps" id="catchup">
+    <h2>Catching up on weeks 4–6 · from 5 Dec</h2>
+    <p>Workspace access ends about 10 Dec (asked Maria to confirm and for a week more). Weeks 4, 5 and 6 are one build: the traced agent feeds the app, and the app's traces feed monitoring. Five days for what needs the workspace, capturing evidence as I go; the PR write-ups can follow.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Day</th><th>Work</th><th>Homework</th></tr></thead>
+        <tbody>
+          <tr><td class="wk">1</td><td>Commit the week 4 work so far; trace setup; <code>agent.py</code></td><td>W4: instrument, trace destination</td></tr>
+          <tr><td class="wk">2</td><td>Traced run job; deploy as a Databricks App (course lecture 5 code); secret and trace permissions</td><td>W4: traced request; W5: deploy, permissions</td></tr>
+          <tr><td class="wk">3</td><td>Call the app, check the answer and its trace; evaluation: judge, code check, step checks</td><td>W5: call and verify; W4: evaluate; W6: app traces</td></tr>
+          <tr><td class="wk">4</td><td>Failure investigation and a regression row; app logs and metrics; gateway cost</td><td>W4: failure; W6: logs, metrics, cost</td></tr>
+          <tr><td class="wk">5</td><td>Monitoring dashboard from the MLflow live view; capture evidence; stop the app</td><td>W6: dashboard; W5: stop the app</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>After access ends: PRs for weeks 4–6; acc → prd with OIDC (needs Victor); your review of the 25 evaluation rows. Pre-commit and pytest already run in CI. Cut for time: the full refusal-threshold sweep, the <code>user_id</code> filter, single search against the loop, the Genie prompt against a guardrail.</p>
+  </section>
+
+  <section class="todo" id="todo">
+    <h2>To do · week 4 detail</h2>
+    <p>Details for each step are in <a href="#stage-7">Stage 7</a>.</p>
+    <h3>Setup and data</h3>
+    <ul>
+      <li><span class="pill next">Building</span><div><strong>Genie over MCP evidence</strong> (step 1). <code>mcp.py</code> and its tests are written and work since 4 Nov; still to do: a cell in <code>8_genie_space.py</code> that lists the tools and calls one, a rerun, and the commit.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Memory <code>user_id</code></strong> (step 4): history filtered by user as well as session, and a check that another user can't load it.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Trace setup</strong> (step 5): bind the dev experiment to the UC trace tables and grant the service principal least-privilege access. <span class="hw">Homework: configure the trace destination.</span></div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Refusal threshold</strong> (step 6): top search scores for IFAB's questions against off-topic ones. Beyond the homework: a quick version is enough this week.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Your review of the 25 evaluation rows</strong>: set <code>review_status</code> and <code>review_note</code> in <code>data/eval/referee_eval.yml</code>, in a PR. Check the 7 rows I wrote (r18–r21, r23–r25) first. <span class="hw">Homework: a small reviewed dataset.</span></div></li>
+    </ul>
+    <h3>Agent and evaluation (design agreed 6 Nov)</h3>
+    <ul>
+      <li><span class="pill plan">Planned</span><div><strong>The agent</strong> (step 7): <code>RefereeAgent</code> as an MLflow <code>ResponsesAgent</code>, with trace spans and version and session metadata; the Genie routing rule in the system prompt. <span class="hw">Homework: instrument the agent.</span></div></li>
+      <li><span class="pill plan">Planned</span><div><strong>A traced run</strong> (step 8): one question of each type, run as a job. <span class="hw">Homework: a request with meaningful spans and metadata.</span></div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Evaluation</strong> (step 9): a domain judge with a written rubric, a code check, step checks from the traces (search found the expected Law, Genie called only when it should be), results by category, and where the judge disagrees with your review. <span class="hw">Homework: a code check and a domain-specific judge.</span></div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Failure investigation</strong> (step 10): a sanitized trace, the explanation, and a regression row. <span class="hw">Homework: investigate a failure.</span></div></li>
+      <li><span class="pill plan">Planned</span><div><strong>PR <code>week4</code> → <code>week3</code></strong> (step 11), with the trace permissions table. <span class="hw">Homework: the PR with findings and trace permissions.</span></div></li>
+    </ul>
+    <h3>Other open items</h3>
+    <ul>
+      <li><span class="pill plan">Waiting</span><div><strong>PR #2</strong> (weeks 1–2): Maria's fixes pushed 3 Nov, CI passing, waiting for CODEOWNERS approval. <strong>PR #5</strong> (week 3) is stacked on it: merge #2 first, then retarget #5 to <code>main</code> if GitHub doesn't.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Retrieval improvements</strong>, measured on the evaluation set: re-ranking, the vector/keyword weights (0.7/0.3), chunk size. Known misses: the DOGSO handball question misses 12.4; the rewritten goalkeeper follow-up ranks 12.4 5th behind Law 14.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Stage 3:</strong> <code>law_changes</code> from the law changes pages, and its tool <code>get_law_changes</code>.</div></li>
+      <li><span class="pill plan">Watch</span><div><strong><code>psycopg</code> crashes now and then</strong> on serverless while importing (24 Oct, 3 Nov); both passed when re-run. Re-run by hand for now.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Databricks VS Code extension</strong> with profile <code>llmops-course</code>.</div></li>
+    </ul>
+  </section>
+
+  <ol class="tracker" aria-label="Stage status">
+    <li><a href="#stage-7"><span class="tnum">Stage 7 · week 4</span><span class="tname">Agent, tracing, evaluation</span></a><span class="pill next">Building</span></li>
+    <li><a href="#stage-6"><span class="tnum">Stage 6 · week 3</span><span class="tname">Genie and memory built; agent design agreed</span></a><span class="pill done">Built · PR #5</span></li>
+    <li><a href="#later"><span class="tnum">Stages 8–9 · weeks 5–6</span><span class="tname">Deploy, monitor</span></a><span class="pill plan">Planned</span></li>
+    <li><a href="#stage-3"><span class="tnum">Stage 3</span><span class="tname">Law changes</span></a><span class="pill plan">Planned</span></li>
+    <li><a href="#done"><span class="tnum">Stages 1, 2, 4, 5</span><span class="tname">Parse, split, search, ingest job</span></a><span class="pill done">Built · PR #2</span></li>
+  </ol>
+
+  <div class="part">Reference: stages being built or planned</div>
+
+  <section class="stage" id="stage-7">
+    <div class="stage-head"><span class="snum">7</span><h2>Agent, tracing and evaluation</h2><span class="pill next">Building · due 11 Nov</span></div>
+    <p>Lecture 4 builds the agent as an MLflow <code>ResponsesAgent</code> (course <code>agent.py</code>), traces it, evaluates it with <code>mlflow.genai.evaluate</code> and LLM judges on <code>course_ops.gateway.chat</code>, then logs and registers it. Traces go to the experiment <code>/llmops/adambuckleyjones-dev</code>, which already writes to <code>llmops_otel_spans</code> and the other trace tables in <code>llmops_dev.adambuckleyjones</code> (empty on 4 Nov).</p>
+    <p><strong>Homework (due Wed 11 Nov):</strong> instrument the agent, configure its trace destination, and show a request with meaningful spans and version and session metadata; create a small reviewed dataset with a code check and a domain-specific judge with clear expectations; investigate a failure with a sanitized trace, explain it and add a regression case; open a PR with the implementation, evaluation findings and intended trace permissions. Logging and registering the agent (course notebook 4.4) prepares week 5's deployment but isn't required.</p>
+    <p><strong>From the lecture 4 slides and the final course code (<code>origin/lecture4-final</code>):</strong></p>
+    <ul>
+      <li>Trace storage is configured, not assumed: <code>mlflow.set_experiment(..., trace_location=UnityCatalog(catalog, schema, table_prefix="llmops"))</code>, as in the new course notebook <code>4.0.uc_traces_setup.py</code>. The agent's runtime identity needs <code>SELECT, MODIFY</code> on the 4 trace tables, <code>SELECT</code> on the 2 views, and <code>USE CATALOG</code>/<code>USE SCHEMA</code>.</li>
+      <li>Trace metadata: tags <code>git_sha</code> and <code>model_version</code>; metadata <code>mlflow.trace.session</code> and <code>environment</code>; and <code>client_request_id</code>. "Avoid secrets and unnecessary personal data": no <code>user_id</code> in traces.</li>
+      <li>Traces copy user questions, answers and retrieved text: a second copy of the data, so who can read them matters.</li>
+      <li>Searching UC traces with <code>mlflow.search_traces</code> needs <code>MLFLOW_TRACING_SQL_WAREHOUSE_ID</code>.</li>
+      <li>Evaluation starts with a small reviewed set of normal requests and edge cases, includes prior turns where needed, and keeps failures as regression cases. <code>RetrievalGroundedness</code> reads retriever spans; <code>make_judge</code> takes an explicit rubric; judges need checking against human reviews before their scores drive decisions.</li>
+      <li>The system prompt lives in a file (<code>system_prompt_file</code> in <code>project_config.yml</code>), so it's versioned in git.</li>
+    </ul>
+    <p><strong>Eval data: the IFAB FAQs.</strong> Each Law page on theifab.com ends with FAQs: a match situation and IFAB's decision. A one-off scrape of all 17 pages on 4 Nov loaded them into <code>ifab_faqs</code> (code not kept: the FAQs don't change within an edition): 795 rows, 598 distinct questions (Law 12 alone has 298 rows). 424 questions are on one Law page, 152 on two and 22 on three: about 174 multi-Law questions to test the loop. They aren't in the Laws PDF, so they don't leak into the search corpus. Answers give the decision and sanction, not section or page, so citations are checked by a judge. IFAB's terms allow only non-commercial use on their site: the table stays in the dev schema for course evaluation, and no IFAB text is committed (the repo is public).</p>
+    <p><strong>Three checks, with the same scorers throughout</strong> (lecture 4):</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Stage</th><th>What</th><th>Referee AI</th></tr></thead>
+        <tbody>
+          <tr><td>Before deployment</td><td>Score the agent on a fixed dataset before it ships</td><td><code>mlflow.genai.evaluate</code> on <code>referee_eval</code>; a version is registered only if it passes</td></tr>
+          <tr><td>Runtime guardrails</td><td>Checks on every request, in code</td><td>Refuse when the Laws have nothing relevant (below); the answer must cite a Law and section</td></tr>
+          <tr><td>After deployment</td><td>Score live traffic</td><td>The same judges on production traces, in the experiment's monitoring view (Stage 9)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Guardrail: no relevant Laws text, no answer (added 4 Nov).</strong> After the rewrite, if the top <code>hybrid_search</code> score is below a threshold, return a fixed refusal ("The Laws of the Game don't cover this…") without calling the model. The system prompt is the backstop: the model declines when the results don't answer the question. Hybrid scores aren't calibrated (in-scope questions topped at 0.52–0.66 on 4 Nov, and the raw follow-up scored 0.52 on the wrong section), so the threshold is set from data, not guessed. A false refusal of a real referee question is worse than a cautious answer, so the threshold allows about 1–2% false refusals on the FAQs. The top score and the refusal go on the trace, so evaluation reports the refusal rate and monitoring can alert if it drifts.</p>
+    <p>Steps:</p>
+    <ol class="steps">
+      <li><p>Genie over MCP evidence: commit <code>mcp.py</code> and its tests; add a cell to <code>notebooks/8_genie_space.py</code> that lists the MCP tools and calls <code>query_space</code>; rerun <code>genie_space</code>.</p></li>
+      <li><p>Done (4 Nov): <code>ifab_faqs</code> loaded once; the scrape code isn't kept.</p></li>
+      <li><p>Done (5 Nov), review pending: <code>referee_eval</code>, an MLflow evaluation dataset in UC linked to the dev experiment, built by the <code>eval_dataset</code> job (<code>notebooks/11_eval_dataset.py</code>, run 616118048843959) from the spec in git, <code>data/eval/referee_eval.yml</code>. The spec is the source of truth: IFAB rows refer to a FAQ by Law and FAQ number (no IFAB text in the public repo; the job looks it up in <code>ifab_faqs</code>), authored rows hold their own text. Reviews (<code>review_status</code>, <code>review_note</code>) and regression cases go in through PRs; rejected rows stay in the spec but aren't built. <code>src/referee_ai/eval_dataset.py</code> validates the spec (6 tests). 25 rows by category: 9 single-Law FAQs spread across Laws (3 rewritten in referee voice), 5 multi-Law, 3 on 2026/27 changes (8-second goalkeeper, countdowns), 2 follow-ups with the earlier turns in <code>history</code>, 2 that need more detail ("it depends"), 1 structured question for Genie, 3 out of scope (one close miss: Premier League suspensions). Records: inputs <code>question</code>, <code>history</code>; expectations <code>expected_response</code>, <code>expected_behaviour</code>, <code>expected_laws</code>; tags <code>eval_id</code>, <code>category</code>, <code>source</code>, <code>review_status</code>.</p></li>
+      <li><p>Memory: a <code>user_id</code> column, loads filtered on <code>user_id</code> and <code>session_id</code>; <code>9_session_memory.py</code> checks another user can't load the session.</p></li>
+      <li><p>Trace setup (<code>notebooks/12_trace_setup.py</code> and a job), as in course notebook 4.0: bind the dev experiment to the UC trace tables (<code>llmops</code> prefix, which already exist) and check the binding; grant <code>sp-deploy-adambuckleyjones-dev</code> (<code>databricks_client_id</code>) <code>SELECT, MODIFY</code> on the 4 tables and <code>SELECT</code> on the 2 views. It already inherits <code>ALL_PRIVILEGES</code> on the schema; the explicit grants are the least-privilege set the PR documents.</p></li>
+      <li><p>Refusal threshold (<code>notebooks/13_refusal_threshold.py</code>, search only, no model): the top hybrid score for all 598 distinct FAQ questions against 20–30 off-topic questions. Choose the threshold with about 1–2% false refusals on the FAQs and put it in <code>project_config.yml</code>. Not required by the homework: if time is short, start with a threshold read off a small sample and run the full sweep in week 5.</p></li>
+    </ol>
+    <ol class="steps" start="7">
+      <li><p><code>src/referee_ai/agent.py</code>: <code>RefereeAgent(ResponsesAgent)</code> adapted from the course agent, with the orchestration in <a href="#stage-6">Stage 6</a> (agreed 6 Nov) and the refusal guardrail. The Genie routing rule is in the system prompt.</p>
+        <ul>
+          <li>Spans: memory load, rewrite, search as a <code>RETRIEVER</code> span that returns the chunks (so <code>RetrievalGroundedness</code> can read them), guardrail (with the top score), model, tools, save.</li>
+          <li>Trace metadata: tags <code>git_sha</code>, <code>model_version</code>; metadata <code>mlflow.trace.session</code>, <code>environment</code>; <code>client_request_id</code>. No <code>user_id</code> in traces.</li>
+          <li>System prompt in <code>prompts/referee.txt</code> through <code>system_prompt_file</code>; <code>genie_space_id</code> in <code>project_config.yml</code>.</li>
+          <li><code>tests/test_agent.py</code> with a fake model, search and memory: search always runs, the rewrite only with history, a refusal below the threshold never calls the model, the iteration cap holds, only the question and answer are saved.</li>
+        </ul></li>
+      <li><p><code>notebooks/14_agent.py</code>: single-part, multi-part, structured (Genie), out-of-scope and follow-up questions, traced. One trace is the homework's "request with meaningful spans and version/session metadata".</p></li>
+      <li><p><code>src/referee_ai/evaluation.py</code> and <code>notebooks/15_evaluate.py</code>: <code>mlflow.genai.evaluate</code> on <code>referee_eval</code> with:</p>
+        <ul>
+          <li>a domain judge (<code>make_judge</code>) with a written rubric: 3 = decision, sanction, restart and citation all match IFAB's answer; 2 = right decision but the sanction, restart or citation is wrong or missing; 1 = wrong decision or sanction. For <code>clarify</code> rows: says what the answer depends on; for <code>decline</code> rows: declines;</li>
+          <li>a code check: the cited Laws include an expected Law, and the agent refuses when, and only when, the row expects <code>decline</code>;</li>
+          <li>step checks read from the trace (Maria, 6 Nov): the search span returned an expected Law; Genie was called for the <code>genie</code> row and not for match situations;</li>
+          <li><code>Correctness</code> against IFAB's answer and <code>RetrievalGroundedness</code> on the search span.</li>
+        </ul>
+        <p>Results by category. Check the judge against your review of the dataset: list where you and the judge disagree, and fix the rubric by hand (no automatic judge alignment). If time allows, compare a single-search baseline with the loop, and the Genie rule in the prompt with a guardrail.</p></li>
+      <li><p>Failure investigation (<code>docs/failure_investigation.md</code>): pick a failing row (the second-caution follow-up is a likely one), find its trace with <code>mlflow.search_traces</code>, and export it sanitized (no session id, request id or tokens). Explain the failure span by span (rewrite, search ranks, answer), and add a <code>regression</code> row to the spec.</p></li>
+      <li><p>PR <code>week4</code> → <code>week3</code>: implementation, evaluation findings by category, the failure investigation, and the intended trace permissions (table below). Log and register the agent as in course notebook 4.4 only if time allows; otherwise it starts week 5.</p></li>
+    </ol>
+    <p><strong>Trace permissions (checked 5 Nov), for the PR:</strong></p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Who</th><th>Trace tables and views</th><th>Experiment</th><th>Intended</th></tr></thead>
+        <tbody>
+          <tr><td>You</td><td><code>ALL_PRIVILEGES</code></td><td><code>CAN_MANAGE</code></td><td>Owner</td></tr>
+          <tr><td><code>sp-deploy-adambuckleyjones-dev</code></td><td><code>ALL_PRIVILEGES</code> (from the schema)</td><td><code>CAN_MANAGE</code></td><td>Writes traces: <code>SELECT, MODIFY</code> on tables, <code>SELECT</code> on views is enough</td></tr>
+          <tr><td><code>sp-monitoring-llmops</code></td><td><code>SELECT</code></td><td>none</td><td>Reads traces for monitoring (week 6)</td></tr>
+          <tr><td><code>grp-teachers-llmops</code></td><td>none</td><td><code>CAN_READ</code></td><td>Reviews traces</td></tr>
+          <tr><td><code>grp-admins-llmops</code></td><td><code>ALL_PRIVILEGES</code> (from the catalog)</td><td><code>CAN_MANAGE</code></td><td>Course admins; UC doesn't exclude admins</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Traces hold referee questions, answers and retrieved Laws text, a random session id, and no user id, tokens or credentials.</p>
+    <div class="check"><span class="label">Done when</span><p>A traced request shows the spans and metadata above; the evaluation reports results by category with the domain judge and the code check, and its disagreements with your review; the failure investigation is written up with a sanitized trace and a regression row; the PR states the trace permissions.</p></div>
+  </section>
+
+  <section class="stage" id="later">
+    <div class="stage-head"><h2>Later stages</h2><span class="pill plan">Planned</span></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Stage</th><th>Week</th><th>Work</th></tr></thead>
+        <tbody>
+          <tr><td class="sn">8</td><td class="wk">5 · 11 Nov</td><td>The agent and the chat UI in one Databricks App (Maria, 6 Nov), deployed through dev, acc and prd. Check the hourly app shutdown with Victor first. <strong>Homework:</strong> deploy as a Databricks App; configure secret and trace permissions; call the app, verify its answer and inspect the MLflow trace; pre-commit and pytest in CI; acc → prd with OIDC and production approval; stop the app; PR with evidence of a successful run.</td></tr>
+          <tr><td class="sn">9</td><td class="wk">6 · 18 Nov</td><td>Monitoring of traces with the Stage 7 judges on live traffic, the refusal rate, gateway cost. <strong>Homework:</strong> generate app traces and inspect them in MLflow; evaluate production traces ("prices" in the homework: check the lecture); a monitoring dashboard from the live view; explore app logs and metrics.</td></tr>
+          <tr><td class="sn">Later</td><td class="wk"></td><td>Summarise long conversations; possibly a knowledge base distilled from past sessions (Maria, 6 Nov).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Demo day: 25 Nov.</p>
+  </section>
+
+  <section class="stage" id="stage-6">
+    <div class="stage-head"><span class="snum">6</span><h2>Agent with tools and memory</h2><span class="pill done">Built: Genie, memory</span><span class="pill plan">Planned: agent</span></div>
+    <p>Lecture 3 covers tool calling, tools as custom functions or over MCP (UC functions, Genie) and session memory in Lakebase (<code>LakebaseMemory</code>). Week 3 delivered the Genie space and memory (PR #5); the agent itself is built in week 4 as an MLflow <code>ResponsesAgent</code>, as in lecture 4 (<a href="#stage-7">Stage 7</a>).</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Tool</th><th>Connection</th><th>Data</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>search_laws(query)</code></td><td>Custom Python function</td><td><code>laws_chunks_synced</code>, through <code>LakebasePgVectorManager.hybrid_search</code></td><td>Find the passages for one part of a question, across all Laws</td></tr>
+          <tr><td><code>query_space_&lt;id&gt;</code>, <code>poll_response_&lt;id&gt;</code></td><td>Genie MCP (managed, not an app)</td><td><code>laws</code>, <code>laws_chunks</code> (described by <code>7_table_comments</code>), Laws text hidden</td><td>Structured questions: "list the sections of Law 12", "which sections are on page 119"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>No Law filter on <code>search_laws</code>:</strong> many questions span several Laws (handball on the line is Law 12 for the offence and sanction, Law 14 for the penalty), so a wrong filter would hide the right section. In the retrieval experiment the filter only helped when it was given the right Law.</li>
+      <li><strong>No <code>get_law_section</code> tool (dropped 4 Nov):</strong> hybrid search already returns the relevant section.</li>
+      <li><strong>No custom MCP server:</strong> pgvector search stays a custom function, as in the course (the managed Vector Search MCP server can't query pgvector). Custom MCP servers run as apps, which the workspace stops every hour.</li>
+    </ul>
+    <p><strong>Orchestration (agreed with Maria on 6 Nov; outcomes at the <a href="#decide">top</a>):</strong> a fixed workflow with one model-directed step.</p>
+    <ul>
+      <li><strong>Code-controlled:</strong> load the session's history from Lakebase. If there is history, rewrite the new question into a standalone one with the history (one short model call). Always run <code>search_laws</code> on that question, so the model never answers a Laws question from memory (2 of 5 wrong in <code>gateway_experiment.html</code>). Pass the results to the model, run the tool loop (at most 4 iterations, down from 6: a question has at most three parts; fallback answer at the cap), save the question and the final answer, return it. Tool errors go back to the model as the tool result instead of failing the turn.</li>
+      <li><strong>Model decisions:</strong> split a multi-part question (decision, sanction, restart) into one <code>search_laws</code> per part when the first search doesn't cover every part; ask Genie a structured question; reason over all the results and answer.</li>
+      <li><strong>Rewrite, why (added 4 Nov, emailed to Maria):</strong> the search sees only the new message. "He then kicks the ball away to delay the restart" after a caution for a reckless tackle finds "delaying the restart" (a caution), not "Sending-off offences" (second caution, 12.4 p123–124): missing from the top 15, 10th once rewritten. The rewrite gives the search the context; the loop handles reasoning across the two offences. Only the search uses the rewrite; the original question is answered and saved. Each rewrite is traced, so evaluation can check it.</li>
+      <li><strong>History:</strong> only user questions and final answers are saved, not tool calls or results. It keeps history small; the model fetches tool results again when it needs them. Only the last few turns are loaded.</li>
+      <li><strong>Session access:</strong> memory connects as <code>sp-deploy-adambuckleyjones-dev</code>, which can read every session, so rows get a <code>user_id</code> and loads filter on <code>user_id</code> and <code>session_id</code> (week 4). Session IDs are random UUIDs from the app, never chosen by the client. The course gives every Postgres role <code>DATABRICKS_SUPERUSER</code>; least privilege would be <code>SELECT, INSERT</code> on <code>session_messages</code> and <code>USAGE</code> on its sequence.</li>
+      <li><strong>System prompt:</strong> answer only from tool results, cite Law, section and page, and say when the Laws don't cover it. Call Genie only for structured lookups, never to decide a match situation.</li>
+      <li><strong>Measured in Stage 7:</strong> how often the model searches again and whether it changes accuracy, latency and tokens. If it rarely helps, drop the loop and keep a fixed RAG workflow.</li>
+    </ul>
+    <ol class="steps">
+      <li><p><code>resources/genie_space.yml</code>: the Genie space on <code>laws</code> and <code>laws_chunks</code>, with sample questions and instructions. Done (PR #5).</p></li>
+      <li><p><code>src/referee_ai/memory.py</code>: <code>LakebaseMemory</code> (<code>session_messages</code> table) from the course. Test: save two messages in one session, read them back from a new instance, a second session stays separate. Done (PR #5): <code>session_memory</code> job (<code>notebooks/9_session_memory.py</code>), run 109832829010746, connected as <code>sp-deploy-adambuckleyjones-dev</code> through the UC secrets <code>databricks_client_id</code> and <code>databricks_client_secret</code>.</p></li>
+      <li><p><code>src/referee_ai/mcp.py</code>: <code>ToolInfo</code>, <code>create_mcp_tools</code>, <code>genie_mcp_url</code>. Written with 3 unit tests; failed on 3 Nov (managed MCP servers not enabled), works since 4 Nov after Victor enabled the preview: two tools listed, <code>query_space</code> answered "Which sections are on page 119?" in 26.6 s with its SQL and rows. Committed in week 4.</p></li>
+      <li><p>PR #5, <code>week3</code> → <code>week1</code>. Done (3 Nov).</p></li>
+    </ol>
+    <p><strong>Status (6 Nov): week 3 submitted as PR #5; the orchestration agreed with Maria.</strong> Genie space deployed to dev (<code>resources/genie_space.yml</code>) and asked 5 questions through the Conversation API. The 4 structured ones were right, with the expected SQL (Law 12: 6 sections; page 119: 12.2, 12.3, 12.4; 12.4: 15 subheadings; sections and first page per Law). The match situation ("defender handles on the goal line") should have been refused, but Genie searched the <code>text</code> column with <code>ILIKE</code> and answered (sending-off, penalty, 12.4 p124): the text instruction alone didn't stop it. Four paraphrased situations tested whether Genie is good enough as RAG: 2 right (back-pass, wall distance), 2 wrong. "Keeper holds the ball too long" got an indirect free kick, but it is a corner kick (12.3 p119). "Offside from a throw-in" was left undecided: Genie picked sections 11.1, 11.2 and 15.1 itself and missed 11.3. Genie guesses keywords and a Law filter, and takes 19–36 s. Fix: <code>text</code> hidden in both tables so situations go to <code>search_laws</code>. Re-asked all 9: the 4 structured answers are unchanged, and the 5 situations are declined (3 with no SQL; 2 point to the right sections: 12.1 and 12.4 p116/124, 13.2 p131–132). Reproducible as the <code>genie_space</code> job (<code>notebooks/8_genie_space.py</code>): run 797227736232012, same results.</p>
+  </section>
+
+  <section class="stage" id="stage-3">
+    <div class="stage-head"><span class="snum">3</span><h2>Structured data</h2><span class="pill plan">Planned</span></div>
+    <ol class="steps">
+      <li><p>Fill <code>law_changes</code> from the "Details of all Law changes" pages of the same PDF (p169–186).</p></li>
+    </ol>
+    <div class="check"><span class="label">Done when</span><p>Every 2026/27 change has its Law, section and page.</p></div>
+    <p>Then the agent gets the tool <code>get_law_changes</code> on <code>law_changes</code> (<a href="#stage-6">Stage 6</a>).</p>
+    <p>Dropped (4 Nov): the hand-built <code>scenarios</code> table and the <code>find_similar_scenarios</code> tool. IFAB's own FAQs (<a href="#stage-7">Stage 7</a>) are better ground truth than generated scenarios, and they stay eval-only: as a tool they would hand the agent the answers it's evaluated on.</p>
+  </section>
+
+  <div class="part">Finished work</div>
+
+  <section class="stage" id="done">
+    <div class="stage-head"><h2>Done so far</h2><span class="pill done">Built</span></div>
     <ul>
       <li>PR #2, "Weeks 1–2", on branch <code>week1</code>: Stage 1, the <code>referee_ai</code> rename, the notebook fix and the PDF split.</li>
       <li>The PDF is split into 17 Laws plus the law changes in <code>data/laws/</code>, with <code>scripts/split_laws.py</code> reading the page ranges from the contents pages. No images; near-empty pages and six diagram pages (79, 88–90, 104, 117: signals, goal line, handball) are dropped, so what those diagrams show isn't in the text.</li>
@@ -125,19 +342,12 @@ footer { color: var(--muted); font-size: 14px; }
       <li><code>notebooks/3_gateway_experiment.py</code> asked the chat model five referee questions through the AI Gateway with no retrieval: 2 right, 1 right with a made-up quote, 2 wrong (old goalkeeper rule, invented page). Results in <code>gateway_experiment.html</code>.</li>
       <li>Databricks Connect works from the venv on serverless (<code>laws</code> read from VS Code's environment).</li>
       <li>Week 2 (in PR #2): lecture 2 config (<code>databricks-gte-large-en</code>, <code>lakebase_project_id</code>); a fixed-size chunking alternative (<code>laws_chunks_fixed</code>, 261 chunks) beside the section chunks (138); both embedded and synced to Lakebase (<code>SNAPSHOT</code>, no Change Data Feed); semantic, filtered and hybrid search compared in <code>retrieval_experiment.html</code> (fixed chunks 5/5 everywhere; section chunks 4/5 semantic, 5/5 filtered by Law).</li>
+      <li>New course workspace (<code>dbc-e81ca4d2-f6bd</code>, 3 Nov): profile re-pointed, jobs redeployed, Lakebase sync and table comments re-run, the search experiment gives the same hit rates.</li>
+      <li>Week 3 (PR #5): the Genie space for structured questions and session memory in Lakebase as the dev service principal (Stage 6). Genie over MCP works since 4 Nov (<code>mcp.py</code>, uncommitted, goes in week 4).</li>
+      <li>IFAB FAQs scraped once from theifab.com into <code>ifab_faqs</code> (4 Nov, code not kept): the eval set for Stage 7. They replace the FA exam questions, so the FA email isn't needed.</li>
+      <li>6 Nov: architecture and orchestration reviewed with Maria.</li>
     </ul>
   </section>
-
-  <ol class="tracker" aria-label="Stage status">
-    <li><a href="#stage-1"><span class="tnum">Stage 1</span><span class="tname">Load and parse the PDF</span></a><span class="pill done">Done · PR #2</span></li>
-    <li><a href="#next"><span class="tnum">Week 2</span><span class="tname">Split into 18 PDFs and re-parse</span></a><span class="pill done">Done · PR #2</span></li>
-    <li><a href="#stage-2"><span class="tnum">Stage 2</span><span class="tname">Split into sections</span></a><span class="pill done">Done · PR #2</span></li>
-    <li><a href="#stage-3"><span class="tnum">Stage 3</span><span class="tname">Structured data</span></a><span class="pill plan">After FA data</span></li>
-    <li><a href="#stage-4"><span class="tnum">Stage 4</span><span class="tname">Embeddings and search in Lakebase</span></a><span class="pill done">Done · PR #2</span></li>
-    <li><a href="#stage-5"><span class="tnum">Stage 5</span><span class="tname">Make it reproducible</span></a><span class="pill done">Done</span></li>
-    <li><a href="#stage-6"><span class="tnum">Stage 6</span><span class="tname">Agent with tools and memory</span></a><span class="pill next">Week 3</span></li>
-    <li><a href="#later"><span class="tnum">Stages 7–9</span><span class="tname">Evals, deploy, monitor</span></a><span class="pill plan">Weeks 4–6</span></li>
-  </ol>
 
   <section class="stage" id="stage-1">
     <div class="stage-head"><span class="snum">1</span><h2>Get the PDF into Databricks and parse it</h2><span class="pill done">Done · PR #2 in review</span></div>
@@ -183,16 +393,6 @@ FROM READ_FILES('/Volumes/llmops_dev/adambuckleyjones/laws_files/raw/', format =
     <div class="status"><p><strong>Status (23 Oct): done, in PR #2.</strong> <code>notebooks/2_split_sections.py</code> ran as a job: <code>laws</code> has 86 sections across all 17 Laws and <code>laws_chunks</code> has 138 chunks, each with its original pages. In this edition 12.3 is "Corner kick" (p119) and disciplinary action is 12.4. Law 6 has no section 6: the signals were on the dropped diagram pages.</p></div>
   </section>
 
-  <section class="stage" id="stage-3">
-    <div class="stage-head"><span class="snum">3</span><h2>Structured data</h2><span class="pill plan">After FA data</span></div>
-    <ol class="steps">
-      <li><p>Fill <code>law_changes</code> from the "Details of all Law changes" pages of the same PDF (p169–186).</p></li>
-      <li><p>Build <code>scenarios.csv</code> with about 100 rows. Generate drafts with <code>gateway.chat</code>, then check each one by hand against a law section. Load it into the Delta table <code>scenarios</code>.</p></li>
-    </ol>
-    <div class="check"><span class="label">Done when</span><p>Every scenario has a decision, a restart, a sanction and a reference to a law section.</p></div>
-    <p>Then the agent gets two more tools (<a href="#stage-6">Stage 6</a>): <code>get_law_changes</code> on <code>law_changes</code> and <code>find_similar_scenarios</code> on embedded <code>scenarios</code>.</p>
-  </section>
-
   <section class="stage" id="stage-4">
     <div class="stage-head"><span class="snum">4</span><h2>Embeddings and search in Lakebase</h2><span class="pill done">Done · PR #2</span></div>
     <ol class="steps">
@@ -201,8 +401,8 @@ FROM READ_FILES('/Volumes/llmops_dev/adambuckleyjones/laws_files/raw/', format =
       <li><p>Search them with <code>src/referee_ai/vector_search.py</code>: semantic, filtered by Law, hybrid.</p></li>
     </ol>
     <div class="check"><span class="label">Done when</span><p>Both chunk tables are synced and indexed, and <code>notebooks/6_search_experiment.py</code> finds the expected section in the top 3 for at least 4 of its 5 referee questions, with semantic search, on both tables.</p></div>
-    <div class="status"><p><strong>Status (24 Oct): done, in PR #2.</strong> 138 and 261 rows synced, counts match Delta. Results in <code>retrieval_experiment.html</code>. <code>scenarios</code> will be embedded the same way in Stage 3.</p>
-      <p>The earlier check, the query "handball on goal line", fails for section chunks (28 Oct): Law 1.10 and Law 16 rank first on "goal line"; the first Law 12 chunk is 7th, 0.025 behind. Fixed chunks pass (<code>12.4-f15</code> 2nd). Same weakness as the DOGSO miss: long section chunks dilute one specific sentence. Revisit with re-ranking and the FA eval set.</p></div>
+    <div class="status"><p><strong>Status (24 Oct): done, in PR #2.</strong> 138 and 261 rows synced, counts match Delta. Results in <code>retrieval_experiment.html</code>.</p>
+      <p>The earlier check, the query "handball on goal line", fails for section chunks (28 Oct): Law 1.10 and Law 16 rank first on "goal line"; the first Law 12 chunk is 7th, 0.025 behind. Fixed chunks pass (<code>12.4-f15</code> 2nd). Same weakness as the DOGSO miss: long section chunks dilute one specific sentence. Revisit with re-ranking and the IFAB FAQ eval set.</p></div>
   </section>
 
   <section class="stage" id="stage-5">
@@ -218,58 +418,7 @@ databricks bundle run laws_ingest -t dev -p llmops-course</code></pre>
     <div class="check"><span class="label">Done when</span><p>The job rebuilds all tables and vectors from the PDFs in the volume.</p></div>
     <div class="status"><p><strong>Status (24 Oct): done.</strong> The job runs parse, split with embeddings, and the Lakebase sync on dev.</p></div>
   </section>
-
-  <section class="stage" id="stage-6">
-    <div class="stage-head"><span class="snum">6</span><h2>Agent with tools and memory</h2><span class="pill next">Week 3</span></div>
-    <p>Lecture 3 builds a tool-calling agent (<code>SimpleAgent</code> in the course notebooks, Chat Completions through the AI Gateway), tools as custom functions or over MCP (UC functions, Genie) and session memory in Lakebase (<code>LakebaseMemory</code>). Here the agent lives in <code>src/referee_ai/agent.py</code>, not a notebook, so it has unit tests and can be served in week 5. Tools use only the data that exists today; <code>law_changes</code> and <code>scenarios</code> tools wait for Stage 3.</p>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>Tool</th><th>Connection</th><th>Data</th><th>Use</th></tr></thead>
-        <tbody>
-          <tr><td><code>search_laws(query)</code></td><td>Custom Python function</td><td><code>laws_chunks_synced</code>, through <code>LakebasePgVectorManager.search</code></td><td>Find the passages for one part of a question, across all Laws</td></tr>
-          <tr><td><code>get_law_section(section)</code></td><td>UC SQL function over MCP</td><td><code>laws</code></td><td>Full text and pages of e.g. <code>12.4</code>, when a chunk is cut off</td></tr>
-          <tr><td>Genie space "Referee AI Laws"</td><td>Genie MCP</td><td><code>laws</code>, <code>laws_chunks</code> (described by <code>7_table_comments</code>)</td><td>Structured questions: "list the sections of Law 12", "which sections are on page 119"</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>No Law filter on <code>search_laws</code>: many questions span several Laws (handball on the line is Law 12 for the offence and sanction, Law 14 for the penalty), so a wrong filter would hide the right section. In the retrieval experiment the filter only helped when it was given the right Law.</p>
-    <p><strong>Orchestration (proposed, to review with Maria):</strong> a fixed workflow with one model-directed step.</p>
-    <ul>
-      <li><strong>Code-controlled:</strong> load the session's history from Lakebase, then always run <code>search_laws</code> on the whole question, so the model never answers a Laws question from memory (2 of 5 wrong in <code>gateway_experiment.html</code>). Pass the results to the model, run the tool loop (at most 6 iterations, fallback answer at the cap), save the question and the final answer, return it. Tool errors go back to the model as the tool result instead of failing the turn.</li>
-      <li><strong>Model decisions:</strong> split a multi-part question (decision, sanction, restart) into one <code>search_laws</code> per part when the first search doesn't cover every part; fetch a full section; ask Genie a structured question; reason over all the results and answer.</li>
-      <li><strong>History:</strong> only user questions and final answers are saved, not tool calls or results. It keeps history small; the model fetches tool results again when it needs them.</li>
-      <li><strong>System prompt:</strong> answer only from tool results, cite Law, section and page, and say when the Laws don't cover it.</li>
-      <li><strong>Measured in Stage 7:</strong> how often the model searches again on the FA questions and whether it changes accuracy, latency and tokens. If it rarely helps, drop the loop and keep a fixed RAG workflow.</li>
-    </ul>
-    <p>Order: the Genie space and memory first, as they don't depend on the orchestration; the agent loop after review.</p>
-    <ol class="steps">
-      <li><p><code>resources/genie_space.yml</code>: the Genie space on <code>laws</code> and <code>laws_chunks</code>, with sample questions and instructions. Test it directly, then through Genie MCP.</p></li>
-      <li><p><code>src/referee_ai/memory.py</code>: <code>LakebaseMemory</code> (<code>session_messages</code> table) from the course, imports changed to <code>referee_ai</code>. Test: save two messages in one session, read them back from a new instance, a second session stays separate. Done (3 Nov): <code>session_memory</code> job (<code>notebooks/9_session_memory.py</code>), run 109832829010746, connected as <code>sp-deploy-adambuckleyjones-dev</code> through the UC secrets <code>databricks_client_id</code> and <code>databricks_client_secret</code>.</p></li>
-      <li><p><code>src/referee_ai/mcp.py</code> and <code>notebooks/8_uc_functions.py</code>: <code>ToolInfo</code>, <code>create_mcp_tools</code>, and <code>get_law_section</code> as a UC SQL function with comments (the model sees them through MCP), with a test call on <code>12.4</code>.</p></li>
-      <li><p><code>src/referee_ai/tools.py</code> (<code>search_laws</code> tool) and <code>src/referee_ai/agent.py</code> (<code>RefereeAgent.answer(question, session_id)</code>), with <code>tests/test_agent.py</code> and <code>tests/test_tools.py</code> on a fake LLM client and in-memory history: first search always run, tool dispatch, tool errors, iteration cap, history loaded first, only the question and answer saved.</p></li>
-      <li><p><code>notebooks/10_agent.py</code> and <code>resources/agent.job.yml</code> (UC functions, then the agent): a single-part question, a multi-part question, a structured question, an out-of-scope question, then a follow-up that needs the history ("and what is the restart?") from a new agent instance.</p></li>
-      <li><p>A PR <code>week3</code> → <code>week1</code> with the design choices above and a test plan.</p></li>
-    </ol>
-    <div class="check"><span class="label">Done when</span><p>The agent job answers the referee questions citing Law sections, splits the multi-part question into more than one search, sends the structured question to Genie, declines the out-of-scope one, and a new agent instance answers a follow-up from the history it loads from Lakebase.</p></div>
-    <p><strong>Status (3 Nov): design with Maria for review.</strong> Genie space deployed to dev (<code>resources/genie_space.yml</code>) and asked 5 questions through the Conversation API. The 4 structured ones were right, with the expected SQL (Law 12: 6 sections; page 119: 12.2, 12.3, 12.4; 12.4: 15 subheadings; sections and first page per Law). The match situation ("defender handles on the goal line") should have been refused, but Genie searched the <code>text</code> column with <code>ILIKE</code> and answered (sending-off, penalty, 12.4 p124): the text instruction alone didn't stop it. Four paraphrased situations tested whether Genie is good enough as RAG: 2 right (back-pass, wall distance), 2 wrong. "Keeper holds the ball too long" got an indirect free kick, but it is a corner kick (12.3 p119). "Offside from a throw-in" was left undecided: Genie picked sections 11.1, 11.2 and 15.1 itself and missed 11.3. Genie guesses keywords and a Law filter, and takes 19–36 s. Fix: <code>text</code> hidden in both tables so situations go to <code>search_laws</code>. Re-asked all 9: the 4 structured answers are unchanged, and the 5 situations are declined (3 with no SQL; 2 point to the right sections: 12.1 and 12.4 p116/124, 13.2 p131–132). Reproducible as the <code>genie_space</code> job (<code>notebooks/8_genie_space.py</code>): run 797227736232012, same results.</p>
-  </section>
-
-  <section class="stage" id="later">
-    <div class="stage-head"><h2>Later stages</h2></div>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>Stage</th><th>Week</th><th>Work</th></tr></thead>
-        <tbody>
-          <tr><td class="sn">7</td><td class="wk">4 · 4 Nov</td><td>MLflow tracing, and evaluations that use <code>scenarios</code> as ground truth. Record a baseline accuracy.</td></tr>
-          <tr><td class="sn">8</td><td class="wk">5 · 11 Nov</td><td>Serving endpoint and chat UI deployed through dev, acc and prd.</td></tr>
-          <tr><td class="sn">9</td><td class="wk">6 · 18 Nov</td><td>Monitoring of traces, judges on live traffic, gateway cost.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Demo day: 25 Nov.</p>
-  </section>
-
-  <footer>Generated from <code>plan.md</code>, which remains the source to edit.</footer>
+  <footer>Same content as <code>plan.md</code>, ordered here by status: decisions and to-do first, finished work last.</footer>
 </div>
 </body>
 </html>
