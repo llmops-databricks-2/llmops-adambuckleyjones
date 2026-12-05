@@ -8,14 +8,22 @@ bundle:
 artifacts:
   default:
     type: whl
-    build: uv build
+    build: uv build && python3 scripts/prepare_app_deployment.py
     path: .
 
 include:
   - resources/*.yml
 
+# app_deployment/ is gitignored, so it must be included explicitly to be uploaded as the App's source.
+sync:
+  include:
+    - app_deployment/**
+
 # Keep these in sync with project_config.yml; the Genie space reads them.
 variables:
+  agent_service_principal_id:
+    description: Application id of sp-deploy-adambuckleyjones-<target>, the agent's runtime identity
+    default: "bd86d653-5c62-455e-8619-0932d841b2a4"
   catalog:
     default: llmops_dev
   schema:
@@ -41,6 +49,7 @@ targets:
   acc:
     variables:
       catalog: llmops_acc
+      agent_service_principal_id: "ff26c32e-7916-491f-a1f2-1bdacbf6e20a"
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
@@ -49,6 +58,7 @@ targets:
   prd:
     variables:
       catalog: llmops_prd
+      agent_service_principal_id: "651476a4-87f6-43ee-aec7-1a1ca88b28d3"
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}

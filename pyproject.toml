@@ -18,6 +18,9 @@ dependencies = [
     "databricks-mcp==0.4.0",
     "backoff==2.2.1",
     "mlflow==3.16.1",
+    # The App's server runs on these through MLflow's agent server; pinned so every deploy gets the tested versions
+    "fastapi==0.143.1",
+    "uvicorn==0.54.0",
     "nest-asyncio==1.6.0",
     "arxiv==2.3.1",
     "databricks-agents==1.12.0",
@@ -32,13 +35,16 @@ dev = ["pre-commit>=4.1.0, <5"]
 ci = ["pre-commit>=4.1.0, <5",
       "pytest>=8.3.4, <9"]
 
+[project.scripts]
+start-server = "agent_server.start_server:main"
+
 [build-system]
 requires = ["setuptools>=72.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where =["src"]
-include = ["referee_ai*"]
+include = ["referee_ai*", "agent_server*"]
 
 [tool.setuptools.dynamic]
 version = { file = "version.txt" }

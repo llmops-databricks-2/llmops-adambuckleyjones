@@ -1,0 +1,21 @@
+# Referee AI as a Databricks App: the MLflow AgentServer with the Responses API at /responses. The source is the
+# app_deployment/ snapshot that the bundle build prepares (scripts/prepare_app_deployment.py). The App's own service
+# principal only reads the two UC credential secrets; the agent then runs as sp-deploy-adambuckleyjones-<target>.
+# The workspace stops running apps every hour: 16_app_invoke starts, deploys, calls and stops it, passing the same
+# command and env as below. App names allow 30 characters at most: lowercase letters, digits and hyphens.
+resources:
+  apps:
+    referee_agent:
+      name: referee-adambuckleyjones-${bundle.target}
+      description: Referee AI, answers questions on the IFAB Laws of the Game 2026/27
+      source_code_path: ../app_deployment
+      usage_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      config:
+        command: ["uv", "run", "--no-dev", "start-server"]
+        env:
+          - name: ENV
+            value: ${bundle.target}
+          - name: GENIE_SPACE_ID
+            value: ${resources.genie_spaces.referee_ai_laws.id}
+          - name: GIT_SHA
+            value: ${bundle.git.commit}

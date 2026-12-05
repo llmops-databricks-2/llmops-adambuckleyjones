@@ -7,6 +7,9 @@ resources:
   genie_spaces:
     referee_ai_laws:
       title: Referee AI Laws
+      permissions:
+        - service_principal_name: ${var.agent_service_principal_id}
+          level: CAN_RUN
       description: >-
         Structured questions about the IFAB Laws of the Game 2026/27: which sections a Law has, what is on a page,
         the subheadings of a section, and counts. Not for deciding match situations.
