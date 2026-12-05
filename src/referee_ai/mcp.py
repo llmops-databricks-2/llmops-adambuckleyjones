@@ -6,9 +6,13 @@ pgvector, which the managed Vector Search MCP server can't query.
 
 from collections.abc import Callable
 
+import nest_asyncio
 from databricks.sdk import WorkspaceClient
 from databricks_mcp import DatabricksMCPClient
 from pydantic import BaseModel
+
+# DatabricksMCPClient calls asyncio.run(), which fails inside a notebook's or server's running event loop
+nest_asyncio.apply()
 
 
 class ToolInfo(BaseModel):

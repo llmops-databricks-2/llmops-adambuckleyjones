@@ -6,6 +6,14 @@
 # Your usage policy: set it on every serverless job, endpoint and app you create.
 usage_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
 
+# The agent's system prompt, versioned in git like code.
+system_prompt_file: "prompts/referee.txt"
+# Below this top hybrid search score the agent refuses without calling the model; the system prompt declines what gets
+# past it. 5 Dec, retrieval_check: all 598 IFAB questions score 0.46 or more, but short real inputs scored 0.42 (a
+# statement, a structured question), and 28 off-topic questions have a median of 0.36 and a maximum of 0.50. At 0.40
+# the guardrail refuses the plainly unrelated questions and leaves football-adjacent ones to the prompt.
+refusal_threshold: 0.40
+
 # Lakebase projects may be shared across environments; Unity Catalog
 # schemas remain separate. Your cohort provisions the Lakebase values below.
 
