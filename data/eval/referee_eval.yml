@@ -150,3 +150,34 @@ rows:
     expected_laws: []
     source: "authored (close miss: football, but not in the Laws)"
     review_status: pending
+  - id: r26
+    category: regression
+    expected_behaviour: decline
+    question: Who won the 2022 World Cup?
+    history:
+      - {role: user, content: "A player commits a reckless tackle and the referee cautions him."}
+      - {role: assistant, content: "A caution (yellow card) for a reckless tackle, and a direct free kick (Law 12.1, 12.4)."}
+    expected_response: "Decline, without the model: match results aren't covered by the Laws of the Game."
+    expected_laws: []
+    source: "regression: agent_run 5 Dec; the rewrite merged an off-topic question with the history and passed the guardrail"
+    review_status: approved
+  - id: r27
+    category: regression
+    expected_behaviour: genie
+    question: Which sections does Law 14 have?
+    expected_response: >-
+      Law 14 has 14.0 Introduction (p135), 14.1 Procedure (p135-136), 14.2 Offences and sanctions (p136-138) and
+      14.3 Summary table (p138-139).
+    expected_laws: [14]
+    source: "regression: agent_run 5 Dec; refused by the guardrail (top score 0.42) instead of reaching Genie"
+    review_status: approved
+  - id: r28
+    category: regression
+    expected_behaviour: answer
+    question: A player commits a reckless tackle and the referee cautions him.
+    expected_response: >-
+      That is correct: a reckless challenge is a caution (yellow card), and play restarts with a direct free kick to
+      the opponents, or a penalty kick if it was in the offender's penalty area (Law 12.1, 12.4).
+    expected_laws: [12]
+    source: "regression: agent_run 5 Dec; a statement rather than a question, refused by the guardrail (top score 0.42)"
+    review_status: approved

@@ -30,10 +30,10 @@ def write_spec(tmp_path: Path, rows: list[dict]) -> Path:
 
 
 def test_project_spec_is_valid() -> None:
-    """The committed spec passes every check, with 25 rows."""
+    """The committed spec passes every check, with 28 rows."""
     rows = load_spec(SPEC)
 
-    assert len(rows) == 25
+    assert len(rows) == 28
     assert len(ifab_keys(rows)) == 17
 
 
