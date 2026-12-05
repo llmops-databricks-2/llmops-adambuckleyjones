@@ -181,7 +181,7 @@ class RefereeAgent(ResponsesAgent):
         ]
         tools_called = []
         for _ in range(MAX_STEPS):
-            message = self.call_llm(messages)
+            message = self.call_llm(messages, effort=None)
             if not message.tool_calls:
                 return message.content, tools_called
             messages.append(message.model_dump(exclude_none=True))
