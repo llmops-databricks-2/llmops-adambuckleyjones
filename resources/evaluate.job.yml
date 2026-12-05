@@ -1,0 +1,23 @@
+# Scores the agent on the referee_eval dataset with the domain judge and the code checks. About 150 gateway calls a
+# run: run it after changing the agent or the prompt, not on a schedule.
+resources:
+  jobs:
+    evaluate:
+      name: job-evaluate-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: evaluate
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/15_evaluate.py
+            base_parameters:
+              env: ${bundle.target}
+              genie_space_id: ${resources.genie_spaces.referee_ai_laws.id}
+              git_sha: ${bundle.git.commit}
