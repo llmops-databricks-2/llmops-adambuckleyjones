@@ -15,14 +15,29 @@ workspace and capture the evidence (run outputs, trace screenshots, app answers)
 |---|---|---|
 | 1 | Commit the week 4 work so far; trace setup; `agent.py` | W4: instrument, trace destination |
 | 2 | Traced run job; deploy as a Databricks App (course lecture 5 code); secret and trace permissions | W4: traced request; W5: deploy, permissions |
-| 3 | Call the app, check the answer and its trace; evaluation: judge, code check, step checks | W5: call and verify; W4: evaluate; W6: app traces |
+| 3 | Call the app, check the answer and its trace; evaluation on the 25 rows: judge, code check, step checks; retrieval check on all 598 IFAB questions (search only) | W5: call and verify; W4: evaluate; W6: app traces |
 | 4 | Failure investigation and a regression row; app logs and metrics; gateway cost from system tables | W4: failure; W6: logs, metrics, cost |
 | 5 | Monitoring dashboard from the MLflow live view; capture evidence; stop the app | W6: dashboard; W5: stop the app |
 
-After access ends: PRs for weeks 4, 5 and 6; acc → prd deployment with OIDC (needs Victor for the federation; acc and
+**One PR for weeks 4–6** (decided 5 Dec): branch `week4`, base `week3` until PRs #2 and #5 merge, then `main`. The
+description has a section per week with each homework item and its evidence, the commits are grouped by week, and
+the Discord post says why it's one PR.
+
+After access ends: the PR write-up; acc → prd deployment with OIDC (needs Victor for the federation; acc and
 prd can't be deployed from the laptop); your review of the 25 evaluation rows. Pre-commit and pytest already run in
-CI (`.github/workflows/ci.yml`). Cut for time: the full refusal-threshold sweep (a quick value instead), the `user_id`
-filter, single search against the loop, and the Genie prompt against a guardrail.
+CI (`.github/workflows/ci.yml`). Cut for time: the `user_id` filter, single search against the loop, and the Genie
+prompt against a guardrail.
+
+**Evaluation size and model cost (5 Dec), from the lectures.** Lecture 4: "Start with a manageable set, for example
+10–20 carefully reviewed cases, then expand as you discover failures… Generating many similar prompts does not create
+meaningful coverage." Lecture 6: "Cheap evaluations run broadly. Expensive evaluations run on a sample" (code checks
+on every request, LLM judges on a 5–10% sample). So:
+
+- The agent and its judges run only on the 25 reviewed rows (about 150 gateway calls a run), which grow by a
+  regression row per failure. If more is needed later: a stable stratified sample of about 30 IFAB questions.
+- All 598 distinct IFAB questions go through search only, with no chat model: a retrieval check (is an expected Law
+  in the top 5?) by Law and by single or multi-Law, and the in-scope score distribution for the refusal threshold.
+  The only cost is one query embedding each.
 
 1. Architecture reviewed with Maria on 6 Nov: the design stands (Stage 6, "Review with Maria").
 2. Week 4 so far, on `week4`: Genie MCP tools (`f521a23`) and the `referee_eval` dataset (`bed4b8c`).
@@ -340,10 +355,11 @@ Steps:
    UC trace tables (`llmops` prefix, which already exist) and check the binding; grant `sp-deploy-adambuckleyjones-dev`
    (`databricks_client_id`) `SELECT, MODIFY` on the 4 tables and `SELECT` on the 2 views. It already inherits
    `ALL_PRIVILEGES` on the schema; the explicit grants are the least-privilege set the PR documents.
-6. Refusal threshold (`notebooks/13_refusal_threshold.py`, search only, no model): the top hybrid score for all 598
-   distinct FAQ questions against 20–30 off-topic questions. Choose the threshold with about 1–2% false refusals on
-   the FAQs and put it in `project_config.yml`. Not required by the homework: if time is short, start with a
-   threshold read off a small sample and run the full sweep in week 5.
+6. Retrieval check and refusal threshold (`notebooks/13_retrieval_check.py` and a job; search only, no chat model):
+   all 598 distinct FAQ questions through `hybrid_search`. Reports the share with an expected Law in the top 5, by Law
+   and by single or multi-Law, and the top-score distribution against 20–30 off-topic questions; the threshold
+   allows about 1–2% false refusals on the FAQs. Provisional threshold 0.45 (5 Dec): 10 off-topic questions topped at
+   0.24–0.42, 10 referee questions at 0.51–0.60.
 
 7. `src/referee_ai/agent.py`: `RefereeAgent(ResponsesAgent)` adapted from the course agent, with the orchestration
    in Stage 6 (agreed 6 Nov) and the refusal guardrail. The Genie routing rule is in the system prompt.
