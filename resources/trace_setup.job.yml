@@ -1,0 +1,21 @@
+# Checks the experiment stores its traces in the llmops_* tables of the project schema and grants the service
+# principal least-privilege access to them. Run once per environment, and again if the trace tables are recreated.
+resources:
+  jobs:
+    trace_setup:
+      name: job-trace-setup-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: trace_setup
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/12_trace_setup.py
+            base_parameters:
+              env: ${bundle.target}
