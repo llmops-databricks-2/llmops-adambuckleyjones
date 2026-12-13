@@ -1,0 +1,22 @@
+# Read-only summary of the App's exported telemetry (app_otel_logs/metrics/spans). Doesn't call the App.
+resources:
+  jobs:
+    app_telemetry:
+      name: job-app-telemetry-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: app_telemetry
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/18_app_telemetry.py
+            base_parameters:
+              env: ${bundle.target}
+              app_name: ${resources.apps.referee_agent.name}
