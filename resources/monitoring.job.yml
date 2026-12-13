@@ -1,0 +1,24 @@
+# Scores new App traces (cites_a_law on all, the groundedness judge on a 10% sample) and refreshes the
+# referee_monitoring_live view the dashboard reads. Run it after App traffic; one gateway call per sampled trace.
+resources:
+  jobs:
+    monitoring:
+      name: job-monitoring-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: monitoring
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/17_monitoring.py
+            base_parameters:
+              env: ${bundle.target}
+              app_name: ${resources.apps.referee_agent.name}
+              llm_sample_rate: "0.1"

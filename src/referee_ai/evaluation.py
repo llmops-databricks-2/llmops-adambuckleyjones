@@ -4,12 +4,14 @@ One domain judge with a written rubric, and two code checks: the expected behavi
 citation of an expected Law. Judges run on the course's gateway chat model.
 """
 
+import json
 import os
 import re
 
 import mlflow
 from mlflow.genai.datasets import get_dataset
 from mlflow.genai.judges import make_judge
+from mlflow.genai.scorers import RetrievalGroundedness
 from mlflow.types.responses import ResponsesAgentRequest
 
 from referee_ai.config import ProjectConfig
@@ -53,6 +55,21 @@ def cites_expected_law(outputs: dict, expectations: dict) -> bool:
     # The dataset stores the Laws as floats (12.0), so they are cast back before matching "Law 12"
     laws = [int(law) for law in expectations["expected_laws"]]
     return not laws or any(re.search(rf"\bLaw\s*{law}\b", outputs["answer"]) for law in laws)
+
+
+# Production traces have no expectations. Tier 1 (every App trace) is a code check; tier 2 (a sample) is a judge of
+# the answer against the passages of the last search_laws span (course lecture 6).
+grounded_judge = RetrievalGroundedness(model=JUDGE_MODEL)
+
+
+@mlflow.genai.scorer
+def cites_a_law(outputs: dict | str) -> bool:
+    """Check an App answer cites a Law, unless the agent declined. Reads the Responses API output of a trace."""
+    if isinstance(outputs, str):
+        outputs = json.loads(outputs)
+    answer = outputs["output"][-1]["content"][0]["text"]
+    declined = outputs["custom_outputs"]["refused"] or "don't cover" in answer or "do not cover" in answer
+    return declined or bool(re.search(r"\bLaw\s*\d{1,2}\b", answer))
 
 
 def evaluate_agent(cfg: ProjectConfig) -> mlflow.models.EvaluationResult:

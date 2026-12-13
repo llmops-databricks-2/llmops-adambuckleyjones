@@ -18,6 +18,7 @@ import openai
 from databricks.sdk import WorkspaceClient
 from mlflow.entities import SpanType
 from mlflow.pyfunc import ResponsesAgent
+from mlflow.tracing.constant import SpanAttributeKey, TokenUsageKey
 from mlflow.types.responses import ResponsesAgentRequest, ResponsesAgentResponse
 from openai import OpenAI
 
@@ -114,6 +115,17 @@ class RefereeAgent(ResponsesAgent):
             reasoning_effort=effort or openai.NOT_GIVEN,
             max_tokens=1024,
         )
+        # The monitoring view prices each request from this: the spans don't record usage on their own. No span when
+        # tracing is disabled.
+        if span := mlflow.get_current_active_span():
+            span.set_attribute(
+                SpanAttributeKey.CHAT_USAGE,
+                {
+                    TokenUsageKey.INPUT_TOKENS: response.usage.prompt_tokens,
+                    TokenUsageKey.OUTPUT_TOKENS: response.usage.completion_tokens,
+                    TokenUsageKey.TOTAL_TOKENS: response.usage.total_tokens,
+                },
+            )
         return response.choices[0].message
 
     @mlflow.trace(span_type=SpanType.MEMORY, name="memory_load")
@@ -203,7 +215,12 @@ class RefereeAgent(ResponsesAgent):
         custom = request.custom_inputs or {}
         session_id = custom.get("session_id")
         mlflow.update_current_trace(
-            tags={"git_sha": os.getenv("GIT_SHA", "local"), "model_version": os.getenv("MODEL_VERSION", "local")},
+            tags={
+                "git_sha": os.getenv("GIT_SHA", "local"),
+                "model_version": os.getenv("MODEL_VERSION", "local"),
+                # Set by the Apps runtime: the monitoring job selects the App's traces by it
+                "deployment_name": os.getenv("DATABRICKS_APP_NAME", "local"),
+            },
             metadata={"environment": get_env(), **({"mlflow.trace.session": session_id} if session_id else {})},
             client_request_id=custom.get("request_id"),
         )

@@ -1,0 +1,9 @@
+# The App monitoring dashboard (course lecture 6), on the referee_monitoring_live view that the monitoring job creates.
+resources:
+  dashboards:
+    referee_monitoring:
+      display_name: Referee AI App monitoring
+      file_path: dashboards/referee_monitoring.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}

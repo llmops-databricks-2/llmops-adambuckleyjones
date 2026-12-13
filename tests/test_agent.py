@@ -39,7 +39,8 @@ class FakeLLM:
         """Record the request and return the next reply."""
         self.requests.append(request)
         reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
-        return SimpleNamespace(choices=[SimpleNamespace(message=reply)])
+        usage = SimpleNamespace(prompt_tokens=100, completion_tokens=20, total_tokens=120)
+        return SimpleNamespace(choices=[SimpleNamespace(message=reply)], usage=usage)
 
 
 class FakeSearch:
