@@ -1,0 +1,39 @@
+# Deploys the bundle to one target as that target's deployment service principal, copies the data up from the
+# environment below (release_data: dev to acc, acc to prd), then checks the release:
+# acc runs the evaluation (about 150 gateway calls, so not repeated on prd) and both run the App invoke job,
+# whose asserts fail the release if the deployed App doesn't answer.
+# Actions are pinned by commit SHA; the tag is kept in the comment for the next bump.
+name: deploy-environment
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    if: ${{ inputs.target == 'acc' || inputs.target == 'prd' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # the App invoke job starts and deploys the App, which takes minutes
+    # The environment holds DATABRICKS_HOST and DATABRICKS_CLIENT_ID; prd also holds the required reviewers.
+    environment: ${{ inputs.target }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The action's tag is the CLI version it installs: the same as the laptop's.
+      - uses: databricks/setup-cli@2bf4520fd10723ed5a22eca62a8c8a63714a7ba9 # v1.21.0
+      # The bundle's artifact build runs `uv build`.
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - run: databricks bundle deploy --target "${{ inputs.target }}"
+      - run: databricks bundle run release_data --target "${{ inputs.target }}"
+      - if: ${{ inputs.target == 'acc' }}
+        run: databricks bundle run evaluate --target "${{ inputs.target }}"
+      - run: databricks bundle run app_invoke --target "${{ inputs.target }}"

@@ -1,0 +1,30 @@
+# Releases main to acceptance, then to production once a reviewer approves the prd environment. Started by hand
+# (Actions > cd > Run workflow), as in the course: a release runs the evaluation, about 150 gateway calls.
+# Both stages run deploy-environment.yml; GitHub OIDC replaces any stored Databricks secret.
+name: cd
+
+on:
+  workflow_dispatch:
+
+# id-token: write lets the called workflow request the OIDC token Databricks exchanges for its own.
+permissions:
+  contents: read
+  id-token: write
+
+# Releases queue rather than cancel: a cancelled deploy can leave a target half updated.
+concurrency:
+  group: databricks-release
+  cancel-in-progress: false
+
+jobs:
+  acc:
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: acc
+
+  # Waits for acc to pass, then for a required reviewer on the prd environment.
+  prd:
+    needs: acc
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: prd
