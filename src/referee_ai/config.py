@@ -21,6 +21,10 @@ class ProjectConfig(BaseModel):
     experiment_path: str = Field(..., description="MLflow experiment path for this environment")
     warehouse_id: str = Field(..., description="Warehouse ID")
     lakebase_project_id: str = Field(..., description="Lakebase project ID")
+    lakebase_database: str = Field(..., description="Postgres database for this environment's synced tables and memory")
+    service_principal_id: str = Field(
+        ..., description="Application ID of the deployment service principal of this environment"
+    )
     usage_policy_id: str | None = Field(None, description="Usage policy ID for serverless jobs and pipelines")
     genie_space_id: str | None = Field(None, description="Genie space ID for MCP integration")
     system_prompt: str = Field(..., description="System prompt for the agent, read from system_prompt_file")

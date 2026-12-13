@@ -35,17 +35,19 @@ from loguru import logger
 from pyspark.sql import SparkSession
 
 from referee_ai.config import load_config
+from referee_ai.lakebase import branch_name, ensure_database
 from referee_ai.vector_search import LakebasePgVectorManager
 
 dbutils.widgets.text("env", "dev")
 cfg = load_config("project_config.yml", env=dbutils.widgets.get("env"))
 w = WorkspaceClient()
 spark = SparkSession.builder.getOrCreate()
-branch = f"projects/{cfg.lakebase_project_id}/branches/production"
+branch = branch_name(cfg.lakebase_project_id)
 SOURCES = {"laws_chunks": "laws_chunks_synced", "laws_chunks_fixed": "laws_chunks_fixed_synced"}
 
 # COMMAND ----------
 
+ensure_database(w, cfg.lakebase_project_id, cfg.lakebase_database)
 LakebasePgVectorManager(cfg, next(iter(SOURCES.values())), w).ensure_extension()
 
 # COMMAND ----------
@@ -69,7 +71,7 @@ def sync(source: str, target: str) -> None:
                 spec=SyncedTableSyncedTableSpec(
                     source_table_full_name=f"{cfg.full_schema_name}.{source}",
                     branch=branch,
-                    postgres_database="databricks_postgres",
+                    postgres_database=cfg.lakebase_database,
                     primary_key_columns=["id"],
                     scheduling_policy=SyncedTableSyncedTableSpecSyncedTableSchedulingPolicy.SNAPSHOT,
                     create_database_objects_if_missing=True,

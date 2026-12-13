@@ -16,6 +16,8 @@ refusal_threshold: 0.40
 
 # Lakebase projects may be shared across environments; Unity Catalog
 # schemas remain separate. Your cohort provisions the Lakebase values below.
+# The three environments share one Lakebase project and branch, and synced tables land in a Postgres schema named
+# after the UC schema, the same in every catalog: so each environment gets its own Postgres database.
 
 # Development: your own schema in the dev catalog, which you manage and work in.
 dev:
@@ -30,6 +32,9 @@ dev:
   experiment_path: "/llmops/adambuckleyjones-dev"
   # Your provisioned Lakebase project.
   lakebase_project_id: "lb-llmops-adambuckleyjones"
+  lakebase_database: "databricks_postgres"
+  # The service principal that deploys and runs this environment (sp-deploy-adambuckleyjones-<env>).
+  service_principal_id: "bd86d653-5c62-455e-8619-0932d841b2a4"
 
 # Acceptance: your schema in the acceptance catalog, written by your deploys; you read it.
 acc:
@@ -44,6 +49,8 @@ acc:
   experiment_path: "/llmops/adambuckleyjones-acc"
   # Your provisioned Lakebase project for this environment.
   lakebase_project_id: "lb-llmops-adambuckleyjones"
+  lakebase_database: "referee_acc"
+  service_principal_id: "ff26c32e-7916-491f-a1f2-1bdacbf6e20a"
 
 # Production: your schema in the production catalog, written by your deploys; you read it.
 prd:
@@ -58,3 +65,5 @@ prd:
   experiment_path: "/llmops/adambuckleyjones-prd"
   # Your provisioned Lakebase project for this environment.
   lakebase_project_id: "lb-llmops-adambuckleyjones"
+  lakebase_database: "referee_prd"
+  service_principal_id: "651476a4-87f6-43ee-aec7-1a1ca88b28d3"

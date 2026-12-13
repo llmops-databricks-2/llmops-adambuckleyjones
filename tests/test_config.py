@@ -19,4 +19,5 @@ def test_project_config_loads_for_dev() -> None:
     assert cfg.embedding_endpoint == "databricks-gte-large-en"
     assert cfg.embedding_service == "course_ops.gateway.embed"
     assert cfg.lakebase_project_id == "lb-llmops-adambuckleyjones"
+    assert cfg.lakebase_database == "databricks_postgres"
     assert cfg.usage_policy_id == "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
