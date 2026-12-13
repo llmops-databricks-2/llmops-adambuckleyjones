@@ -46,6 +46,9 @@ build-backend = "setuptools.build_meta"
 where =["src"]
 include = ["referee_ai*", "agent_server*"]
 
+[tool.setuptools.package-data]
+agent_server = ["chat.html"]
+
 [tool.setuptools.dynamic]
 version = { file = "version.txt" }
 
