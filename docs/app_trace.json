@@ -1,0 +1,236 @@
+{
+  "info": {
+    "state": "OK",
+    "execution_duration_ms": 3635,
+    "tags": {
+      "deployment_name": "referee-adambuckleyjones-dev",
+      "git_sha": "6295946d4de9f636fe1c2e6a84987231a03bca20",
+      "mlflow.traceName": "invoke_handler",
+      "model_version": "local"
+    },
+    "metadata": {
+      "environment": "dev",
+      "mlflow.trace.service": "referee-adambuckleyjones-dev",
+      "mlflow.trace.session": "<session id removed>",
+      "mlflow.source.type": "LOCAL",
+      "mlflow.trace.tokenUsage": {
+        "input_tokens": 2699,
+        "output_tokens": 492,
+        "total_tokens": 3191
+      }
+    },
+    "trace_location": {
+      "type": "UC_TABLE_PREFIX",
+      "uc_table_prefix": {
+        "catalog_name": "llmops_dev",
+        "schema_name": "adambuckleyjones",
+        "table_prefix": "llmops"
+      }
+    },
+    "assessments": [
+      {
+        "name": "cites_a_law",
+        "value": true,
+        "rationale": null,
+        "source_type": "CODE",
+        "span": "invoke_handler"
+      },
+      {
+        "name": "retrieval_groundedness",
+        "value": "yes",
+        "rationale": "… Therefore the claim is fully supported by the document.",
+        "source_type": "LLM_JUDGE",
+        "span": "invoke_handler"
+      }
+    ]
+  },
+  "spans": [
+    {
+      "name": "invoke_handler",
+      "span_type": "UNKNOWN",
+      "parent": null,
+      "start_ms": 0,
+      "duration_ms": 3636,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "input": [
+          {
+            "content": "During a penalty kick the kicker feints after completing the run-up. What now?",
+            "role": "user",
+            "status": null,
+            "type": "message"
+          }
+        ],
+        "custom_inputs": {
+          "request_id": "<request id removed>",
+          "session_id": "<session id removed>"
+        }
+      },
+      "outputs": {
+        "answer": "**Decision** – The kicker has committed an offence by feinting **after the run‑up is completed** (feinting in the run‑up is allowed, but not after).\n\n**Sanction** – The referee must **caution the kick …",
+        "custom_outputs": {
+          "refused": false,
+          "search_query": "During a penalty kick the kicker feints after completing the run-up. What now?",
+          "tools_called": [],
+          "top_score": 0.5464
+        }
+      }
+    },
+    {
+      "name": "predict",
+      "span_type": "AGENT",
+      "parent": "invoke_handler",
+      "start_ms": 3,
+      "duration_ms": 3632,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "input": [
+          {
+            "content": "During a penalty kick the kicker feints after completing the run-up. What now?",
+            "role": "user",
+            "status": null,
+            "type": "message"
+          }
+        ]
+      },
+      "outputs": {
+        "answer": "**Decision** – The kicker has committed an offence by feinting **after the run‑up is completed** (feinting in the run‑up is allowed, but not after).\n\n**Sanction** – The referee must **caution the kick …",
+        "custom_outputs": {
+          "refused": false,
+          "search_query": "During a penalty kick the kicker feints after completing the run-up. What now?",
+          "tools_called": [],
+          "top_score": 0.5464
+        }
+      }
+    },
+    {
+      "name": "memory_load",
+      "span_type": "MEMORY",
+      "parent": "predict",
+      "start_ms": 3,
+      "duration_ms": 267,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "session_id": "<session id removed>"
+      },
+      "outputs": []
+    },
+    {
+      "name": "search_laws",
+      "span_type": "RETRIEVER",
+      "parent": "predict",
+      "start_ms": 270,
+      "duration_ms": 463,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "query": "During a penalty kick the kicker feints after completing the run-up. What now?"
+      },
+      "outputs": [
+        {
+          "doc_uri": "Law 14.2, p[137, 138]",
+          "law_number": 14,
+          "score": 0.5464,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 14.2, p[136, 137]",
+          "law_number": 14,
+          "score": 0.5463,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 16.2, p[145, 146]",
+          "law_number": 16,
+          "score": 0.5178,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 14.1, p[135, 136]",
+          "law_number": 14,
+          "score": 0.5176,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 14.3, p[138, 139]",
+          "law_number": 14,
+          "score": 0.5172,
+          "page_content": "<Laws text removed>"
+        }
+      ]
+    },
+    {
+      "name": "relevance_guardrail",
+      "span_type": "CHAIN",
+      "parent": "predict",
+      "start_ms": 734,
+      "duration_ms": 0,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "documents": "<the 5 documents from search_laws>",
+        "question": "During a penalty kick the kicker feints after completing the run-up. What now?"
+      },
+      "outputs": true
+    },
+    {
+      "name": "answer",
+      "span_type": "CHAIN",
+      "parent": "predict",
+      "start_ms": 734,
+      "duration_ms": 2599,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "documents": "<the 5 documents from search_laws>",
+        "question": "During a penalty kick the kicker feints after completing the run-up. What now?"
+      },
+      "outputs": [
+        "**Decision** – The kicker has committed an offence by feinting **after the run‑up is completed** (feinting in the run‑up is allowed, but not after).\n\n**Sanction** – The referee must **caution the kick …",
+        []
+      ]
+    },
+    {
+      "name": "call_llm",
+      "span_type": "CHAT_MODEL",
+      "parent": "answer",
+      "start_ms": 735,
+      "duration_ms": 2598,
+      "status": "STATUS_CODE_OK",
+      "token_usage": {
+        "input_tokens": 2699,
+        "output_tokens": 492,
+        "total_tokens": 3191
+      },
+      "inputs": {
+        "effort": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "<system prompt: prompts/referee.txt>"
+          },
+          {
+            "role": "user",
+            "content": "During a penalty kick the kicker feints after completing the run-up. What now?\n\n<Laws text removed>"
+          }
+        ],
+        "tools": true
+      },
+      "outputs": {
+        "content": "**Decision** – The kicker has committed an offence by feinting **after the run‑up is completed** (feinting in the run‑up is allowed, but not after).\n\n**Sanction** – The referee must **caution the kick …",
+        "reasoning_content": "We need to answer: During a penalty kick the kicker feints after completing the run-up. What now? Need decision, sanctio …",
+        "tool_calls": null
+      }
+    },
+    {
+      "name": "memory_save",
+      "span_type": "MEMORY",
+      "parent": "predict",
+      "start_ms": 3333,
+      "duration_ms": 302,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "question": "During a penalty kick the kicker feints after completing the run-up. What now?",
+        "answer": "**Decision** – The kicker has committed an offence by feinting **after the run‑up is completed** (feinting in the run‑up …"
+      },
+      "outputs": ""
+    }
+  ]
+}

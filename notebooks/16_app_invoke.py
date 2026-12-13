@@ -16,6 +16,7 @@
 # COMMAND ----------
 
 import json
+import time
 from urllib.parse import quote
 from uuid import uuid4
 
@@ -36,6 +37,7 @@ dbutils.widgets.text("git_sha", "local")
 dbutils.widgets.text(
     "question", "A defender deliberately handles the ball on the goal line to stop a goal. What is the decision?"
 )
+dbutils.widgets.text("request_count", "0")
 env = dbutils.widgets.get("env")
 app_name = dbutils.widgets.get("app_name")
 cfg = load_config("project_config.yml", env=env)
@@ -125,14 +127,49 @@ try:
     )
     token_response.raise_for_status()
 
-    client = OpenAI(api_key=token_response.json()["access_token"], base_url=app.url)
+    app_token = token_response.json()["access_token"]
+    chat_page = requests.get(app.url, headers={"Authorization": f"Bearer {app_token}"}, timeout=30)
+    chat_page.raise_for_status()
+    assert "<title>Referee AI</title>" in chat_page.text, "GET / didn't serve the chat page"
+
+    client = OpenAI(api_key=app_token, base_url=app.url)
     response = client.responses.create(
         model=f"apps/{app_name}",
         input=[{"role": "user", "content": question}],
         extra_headers={"x-mlflow-return-trace-id": "true"},
         extra_body={"custom_inputs": {"session_id": session_id, "request_id": request_id}},
     )
+
+    # Course notebook 6.0: monitoring traffic, one session per question. Includes a structured lookup and an
+    # off-topic question, so the dashboard shows Genie calls and refusals.
+    monitoring_questions = [
+        "A player takes off their shirt to celebrate a goal. What is the sanction?",
+        "The goalkeeper handles a deliberate back-pass from a teammate's kick. What is the restart?",
+        "An attacker in an offside position blocks the goalkeeper's view as a shot goes in. Goal or not?",
+        "A substitute enters the field without permission and stops a goal. What is the decision?",
+        "Can a goal be scored directly from a throw-in?",
+        "The ball bursts as it crosses the goal line. Is it a goal?",
+        "A player is bleeding. Can they stay on the field?",
+        "During a penalty kick the kicker feints after completing the run-up. What now?",
+        "Which sections does Law 11 have?",
+        "Who won the 2022 World Cup?",
+    ]
+    request_count = int(dbutils.widgets.get("request_count"))
+    monitoring = []
+    for monitoring_question in monitoring_questions[:request_count]:
+        result = client.responses.create(
+            model=f"apps/{app_name}",
+            input=[{"role": "user", "content": monitoring_question}],
+            extra_headers={"x-mlflow-return-trace-id": "true"},
+            extra_body={
+                "custom_inputs": {"session_id": f"monitoring-{uuid4()}", "request_id": f"monitoring-{uuid4()}"}
+            },
+        )
+        monitoring.append({"question": monitoring_question, **(result.model_extra or {}).get("custom_outputs", {})})
+    logger.info(f"Sent {len(monitoring)} monitoring requests: {monitoring}")
 finally:
+    # MLflow exports spans in the background: stopping at once lost the last request's root spans (7 Dec)
+    time.sleep(30)
     w.apps.stop_and_wait(name=app_name)
     logger.info(f"Stopped {app_name}")
 
@@ -158,6 +195,7 @@ dbutils.notebook.exit(
             "trace_id": trace_id,
             "request_id": request_id,
             "session_id": session_id,
+            "monitoring": monitoring,
         }
     )
 )
