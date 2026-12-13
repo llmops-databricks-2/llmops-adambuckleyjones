@@ -3,9 +3,9 @@
 Staged plan for the Referee AI course project. Each stage ends with something checkable and is one pull request.
 Stages 1–5 are the week 2 data work (due 21 Oct); stages 6–9 follow the course weeks (6: week 3, 7: week 4).
 
-Architecture: https://claude.ai/artifact/4UzwdQTspMLCQMTsc8ci8L
+Architecture: `docs/architecture.md`, with diagrams at https://claude.ai/artifact/4UzwdQTspMLCQMTsc8ci8L
 
-## Next steps (5 Dec): catching up on weeks 4–6
+## Next steps (7 Dec): catching up on weeks 4–6
 
 Workspace access ends about 10 Dec (asked Maria on 5 Dec to confirm and for a week more). Weeks 4, 5 and 6 are one
 build: the traced agent feeds the app, and the app's traces feed monitoring. The next 5 days do what needs the
@@ -19,14 +19,43 @@ workspace and capture the evidence (run outputs, trace screenshots, app answers)
 | 4 | Failure investigation and a regression row; app logs and metrics; gateway cost from system tables | W4: failure; W6: logs, metrics, cost |
 | 5 | Monitoring dashboard from the MLflow live view; capture evidence; stop the app | W6: dashboard; W5: stop the app |
 
+**Progress on 7 Dec.** Every homework item is done on dev except acc → prd, which waits on Victor:
+
+| Homework | Status | Evidence |
+|---|---|---|
+| W4: instrument, trace destination, version and session metadata | Done | `agent.py` spans and tags; UC traces via `12_trace_setup` |
+| W4: dataset, code checks, domain judge | Done | 28 reviewed rows; judge 2.32 → 2.57 after answering at default effort |
+| W4: failure investigation, sanitized trace, regression rows | Done, uncommitted | `docs/failure_investigation.md`, `docs/failure_1_trace.json`; r26–r28 |
+| W5: App, secret and trace permissions, call and verify, stop | Done | `16_app_invoke`: answer, trace id, `GET /` chat page check, App stopped |
+| W5: pre-commit and pytest in CI | Done | `.github/workflows/ci.yml` |
+| W5: inspect the App trace in MLflow | Done; screenshot to do (you) | `docs/app_trace.json`: trace `5fd563505f…`, 7 spans, 3.6 s, `cites_a_law` and groundedness passed |
+| W5: acc → prd with OIDC and production approval | Written and configured; first run after merge (manual trigger) | `cd.yml` (acc, then prd), `deploy-environment.yml` (OIDC, environment per target); `bundle validate` passes for acc and prd. Victor (9 Dec): federation done on Databricks. GitHub `acc`/`prd` variables set 13 Dec; `prd` has required reviewers |
+| W6: App traces | Done | `16_app_invoke` with `request_count=10`; telemetry export to `app_otel_*` |
+| W6: evaluate production traces | Done | `17_monitoring`: `cites_a_law` on all (95%), groundedness on a 10% sample (2 of 3) |
+| W6: production prices | Done, estimated | Token usage on `call_llm` spans × gpt-oss-120b list price: about $0.69 per 1,000 requests. No `system.billing` access |
+| W6: dashboard from the live view | Done, check it renders | `referee_monitoring_live` view; "Referee AI App monitoring" dashboard in the bundle (`resources/monitoring_dashboard.yml`) |
+| W6: App logs and metrics | Done | `18_app_telemetry` (job run 1066676589386021), `docs/app_logs_and_metrics.md`: only logs have data; 33/32/31 requests seen by uvicorn, proxy and MLflow |
+| Beyond the homework: chat page | Done | `GET /` serves `src/agent_server/chat.html`: one conversation per browser tab, history in Lakebase by `session_id` |
+
+Uncommitted since `6295946`: the failure write-up and sanitized traces, monitoring (scorers, view, job, dashboard),
+token usage, the chat page, the App telemetry export and its notebook, the CD workflows, `docs/architecture.md`.
+Found on 7 Dec: stopping the App at once lost the last request's root spans, so the job now waits 30 s and the view
+flags partial traces (`is_complete`). PR packaging (write-up, recording, Discord) is parked.
+
+Decided 13 Dec: acc and prd get their data from `release_data`, which deep-clones the Laws and IFAB FAQ tables from
+the environment below (dev to acc, acc to prd); each environment has its own Lakebase database (`referee_acc`,
+`referee_prd`), since all three share one project and branch. Checked on dev: the grants and the memory job. The
+clones and the new databases first run in CD after the merge. `HEAD /` now answers 200 (tested locally). CD starts by
+hand, as in the course.
+
 **One PR for weeks 4–6** (decided 5 Dec): branch `week4`, base `week3` until PRs #2 and #5 merge, then `main`. The
 description has a section per week with each homework item and its evidence, the commits are grouped by week, and
 the Discord post says why it's one PR.
 
-After access ends: the PR write-up; acc → prd deployment with OIDC (needs Victor for the federation; acc and
-prd can't be deployed from the laptop); your review of the 25 evaluation rows. Pre-commit and pytest already run in
-CI (`.github/workflows/ci.yml`). Cut for time: the `user_id` filter, single search against the loop, and the Genie
-prompt against a guardrail.
+Left: the commits (grouped by week), the App trace screenshot, checking the dashboard renders, Victor's answer on
+the OIDC federation and the acc/prd data, your review of the 25 evaluation rows, then the PR write-up, recording and
+Discord post. Cut for time: the `user_id` filter (the chat page keeps one random session per tab instead), single
+search against the loop, the Genie prompt against a guardrail, and a score gate on the evaluation in CD.
 
 **Evaluation size and model cost (5 Dec), from the lectures.** Lecture 4: "Start with a manageable set, for example
 10–20 carefully reviewed cases, then expand as you discover failures… Generating many similar prompts does not create
@@ -285,6 +314,10 @@ the right sections: 12.1 and 12.4 p116/124, 13.2 p131–132). Reproducible as th
 
 ## Stage 7: agent, tracing and evaluation (week 4)
 
+**Status (7 Dec): done**, except step 4 (cut) and step 11 (one PR for weeks 4–6). Results: the domain judge scores
+2.57 of 3 on 28 rows (2.32 before answering at the model's default effort); the failure write-up is
+`docs/failure_investigation.md`; regression rows r26–r28.
+
 Lecture 4 builds the agent as an MLflow `ResponsesAgent` (course `agent.py`), traces it, evaluates it with
 `mlflow.genai.evaluate` and LLM judges on `course_ops.gateway.chat`, then logs and registers it. Traces go to the
 experiment `/llmops/adambuckleyjones-dev`, which already writes to `llmops_otel_spans` and the other trace tables in
@@ -413,8 +446,6 @@ up with a sanitized trace and a regression row; the PR states the trace permissi
 
 | Stage | Week | Work |
 |---|---|---|
-| 8 | 5 · 11 Nov | The agent and the chat UI in one Databricks App (Maria, 6 Nov), deployed through dev, acc and prd. Check the hourly app shutdown with Victor first. Homework: deploy as a Databricks App; configure secret and trace permissions; call the app, verify its answer and inspect the MLflow trace; pre-commit and pytest in CI; acc → prd deployment with OIDC and production approval; stop the app when finished; PR with evidence of a successful run. |
-| 9 | 6 · 18 Nov | Monitoring of traces with the Stage 7 judges on live traffic, the refusal rate, gateway cost. Homework: generate app traces and inspect them in MLflow; evaluate production traces (the homework says "prices": check the lecture); a monitoring dashboard from the live view; explore app logs and metrics. |
+| 8 | 5 · 11 Nov | **Done on dev (7 Dec); acc → prd waits on Victor.** The agent and the chat UI in one Databricks App (Maria, 6 Nov), deployed through dev, acc and prd. Homework: deploy as a Databricks App; configure secret and trace permissions; call the app, verify its answer and inspect the MLflow trace; pre-commit and pytest in CI; acc → prd deployment with OIDC and production approval; stop the app when finished; PR with evidence of a successful run. |
+| 9 | 6 · 18 Nov | **Done on dev (7 Dec).** `cites_a_law` on every App trace, groundedness on a 10% sample, token cost estimates, a dashboard on the live view, App logs. Homework: generate app traces and inspect them in MLflow; evaluate production traces and prices; a monitoring dashboard from the live view; explore app logs and metrics. |
 | Later | | Summarise long conversations; possibly a knowledge base distilled from past sessions (Maria, 6 Nov). |
-
-Demo day: 25 Nov.

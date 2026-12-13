@@ -112,9 +112,9 @@ footer { color: var(--muted); font-size: 14px; }
   <header>
     <div class="eyebrow">LLMOps course project · Referee AI</div>
     <h1>Build plan</h1>
-    <p class="lede">What needs deciding and doing comes first; finished work is at the bottom. Demo day is 25 Nov.</p>
+    <p class="lede">What needs deciding and doing comes first; finished work is at the bottom. Updated 7 Dec: weeks 4–6 are built on dev; acc → prd waits on Victor.</p>
     <div class="status-key"><span class="pill done">Built</span> done and checked on dev <span class="pill next">Building</span> this week <span class="pill plan">Planned</span> not started</div>
-    <p><a href="https://claude.ai/artifact/4UzwdQTspMLCQMTsc8ci8L">Architecture diagrams</a></p>
+    <p><a href="https://claude.ai/artifact/4UzwdQTspMLCQMTsc8ci8L">Architecture diagrams</a> · decisions in <code>docs/architecture.md</code></p>
   </header>
 
   <section class="decide" id="decide">
@@ -140,58 +140,64 @@ footer { color: var(--muted); font-size: 14px; }
   </section>
 
   <section class="nextsteps" id="catchup">
-    <h2>Catching up on weeks 4–6 · from 5 Dec</h2>
-    <p>Workspace access ends about 10 Dec (asked Maria to confirm and for a week more). Weeks 4, 5 and 6 are one build: the traced agent feeds the app, and the app's traces feed monitoring. Five days for what needs the workspace, capturing evidence as I go; the PR write-ups can follow.</p>
+    <h2>Weeks 4–6 · progress on 7 Dec</h2>
+    <p>Weeks 4, 5 and 6 are one build: the traced agent feeds the App, and the App's traces feed monitoring. Workspace access ends about 10 Dec. Every homework item is done on dev except acc → prd, which waits on Victor.</p>
     <div class="tbl">
       <table>
-        <thead><tr><th>Day</th><th>Work</th><th>Homework</th></tr></thead>
+        <thead><tr><th>Homework</th><th>Status</th><th>Evidence</th></tr></thead>
         <tbody>
-          <tr><td class="wk">1</td><td>Commit the week 4 work so far; trace setup; <code>agent.py</code></td><td>W4: instrument, trace destination</td></tr>
-          <tr><td class="wk">2</td><td>Traced run job; deploy as a Databricks App (course lecture 5 code); secret and trace permissions</td><td>W4: traced request; W5: deploy, permissions</td></tr>
-          <tr><td class="wk">3</td><td>Call the app, check the answer and its trace; evaluation on the 25 rows: judge, code check, step checks; retrieval check on all 598 IFAB questions (search only)</td><td>W5: call and verify; W4: evaluate; W6: app traces</td></tr>
-          <tr><td class="wk">4</td><td>Failure investigation and a regression row; app logs and metrics; gateway cost</td><td>W4: failure; W6: logs, metrics, cost</td></tr>
-          <tr><td class="wk">5</td><td>Monitoring dashboard from the MLflow live view; capture evidence; stop the app</td><td>W6: dashboard; W5: stop the app</td></tr>
+          <tr><td class="wk">W4</td><td>Instrument, trace destination, version and session metadata <span class="pill done">Done</span></td><td><code>agent.py</code> spans and tags; UC traces via <code>12_trace_setup</code></td></tr>
+          <tr><td class="wk">W4</td><td>Dataset, code checks, domain judge <span class="pill done">Done</span></td><td>28 rows; judge 2.32 → 2.57 after answering at default effort</td></tr>
+          <tr><td class="wk">W4</td><td>Failure investigation, sanitized trace, regression rows <span class="pill done">Done</span></td><td><code>docs/failure_investigation.md</code>, <code>docs/failure_1_trace.json</code>; r26–r28</td></tr>
+          <tr><td class="wk">W5</td><td>App, secret and trace permissions, call and verify, stop <span class="pill done">Done</span></td><td><code>16_app_invoke</code>: answer, trace id, <code>GET /</code> chat page check, App stopped</td></tr>
+          <tr><td class="wk">W5</td><td>Pre-commit and pytest in CI <span class="pill done">Done</span></td><td><code>.github/workflows/ci.yml</code></td></tr>
+          <tr><td class="wk">W5</td><td>Inspect the App trace in MLflow <span class="pill done">Done</span> <span class="pill next">Screenshot</span></td><td><code>docs/app_trace.json</code>: 7 spans, 3.6 s, <code>cites_a_law</code> and groundedness passed</td></tr>
+          <tr><td class="wk">W5</td><td>acc → prd with OIDC and production approval <span class="pill next">Waiting on Victor</span></td><td><code>cd.yml</code>, <code>deploy-environment.yml</code>; <code>bundle validate</code> passes for acc and prd; messaged 7 Dec</td></tr>
+          <tr><td class="wk">W6</td><td>App traces <span class="pill done">Done</span></td><td><code>16_app_invoke</code> with <code>request_count=10</code>; telemetry export to <code>app_otel_*</code></td></tr>
+          <tr><td class="wk">W6</td><td>Evaluate production traces and prices <span class="pill done">Done</span></td><td><code>17_monitoring</code>: <code>cites_a_law</code> 95% on all, groundedness 2 of 3 on a 10% sample; about $0.69 per 1,000 requests from tokens (no <code>system.billing</code>)</td></tr>
+          <tr><td class="wk">W6</td><td>Dashboard from the live view <span class="pill next">Check it renders</span></td><td><code>referee_monitoring_live</code>; "Referee AI App monitoring" in the bundle</td></tr>
+          <tr><td class="wk">W6</td><td>App logs and metrics <span class="pill done">Done</span></td><td><code>18_app_telemetry</code>, <code>docs/app_logs_and_metrics.md</code>: only logs have data; 33/32/31 requests seen by uvicorn, proxy and MLflow</td></tr>
+          <tr><td class="wk">Extra</td><td>Chat page <span class="pill done">Done</span></td><td><code>GET /</code>: one conversation per tab, history in Lakebase by <code>session_id</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p><strong>One PR for weeks 4–6</strong> (decided 5 Dec): branch <code>week4</code>, base <code>week3</code> until PRs #2 and #5 merge, then <code>main</code>. The description has a section per week with each homework item and its evidence, the commits are grouped by week, and the Discord post says why it's one PR.</p>
-    <p>After access ends: the PR write-up; acc → prd with OIDC (needs Victor); your review of the 25 evaluation rows. Pre-commit and pytest already run in CI. Cut for time: the <code>user_id</code> filter, single search against the loop, the Genie prompt against a guardrail.</p>
-    <p><strong>Evaluation size and model cost, from the lectures.</strong> Lecture 4: "Start with a manageable set, for example 10–20 carefully reviewed cases, then expand as you discover failures." Lecture 6: "Cheap evaluations run broadly. Expensive evaluations run on a sample." So the agent and its judges run only on the 25 reviewed rows (about 150 gateway calls a run), growing by a regression row per failure. All 598 IFAB questions go through search only, with no chat model: a retrieval check (expected Law in the top 5) and the score distribution for the refusal threshold.</p>
+    <p>Found on 7 Dec: stopping the App at once lost the last request's root spans, so the job now waits 30 s and the view flags partial traces (<code>is_complete</code>).</p>
+    <p><strong>One PR for weeks 4–6</strong> (decided 5 Dec): branch <code>week4</code>, base <code>week3</code> until PRs #2 and #5 merge, then <code>main</code>. A section per week with each homework item and its evidence, commits grouped by week. Packaging (write-up, recording, Discord) is parked.</p>
+    <p><strong>Evaluation size and model cost, from the lectures.</strong> Lecture 4: "Start with a manageable set, for example 10–20 carefully reviewed cases, then expand as you discover failures." Lecture 6: "Cheap evaluations run broadly. Expensive evaluations run on a sample." So the judges run on the reviewed rows before deployment, and on a 10% sample of App traces after it; the code check runs on every trace. All 598 IFAB questions go through search only: a retrieval check and the score distribution for the refusal threshold.</p>
   </section>
 
   <section class="todo" id="todo">
-    <h2>To do · week 4 detail</h2>
-    <p>Details for each step are in <a href="#stage-7">Stage 7</a>.</p>
-    <h3>Setup and data</h3>
+    <h2>Left to do</h2>
+    <h3>Decide</h3>
     <ul>
-      <li><span class="pill next">Building</span><div><strong>Genie over MCP evidence</strong> (step 1). <code>mcp.py</code> and its tests are written and work since 4 Nov; still to do: a cell in <code>8_genie_space.py</code> that lists the tools and calls one, a rerun, and the commit.</div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Memory <code>user_id</code></strong> (step 4): history filtered by user as well as session, and a check that another user can't load it.</div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Trace setup</strong> (step 5): bind the dev experiment to the UC trace tables and grant the service principal least-privilege access. <span class="hw">Homework: configure the trace destination.</span></div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Refusal threshold</strong> (step 6): top search scores for IFAB's questions against off-topic ones. Beyond the homework: a quick version is enough this week.</div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Your review of the 25 evaluation rows</strong>: set <code>review_status</code> and <code>review_note</code> in <code>data/eval/referee_eval.yml</code>, in a PR. Check the 7 rows I wrote (r18–r21, r23–r25) first. <span class="hw">Homework: a small reviewed dataset.</span></div></li>
+      <li><span class="pill next">Decide</span><div><strong>Data in acc and prd.</strong> Their schemas hold only the trace tables, so the release would fail at <code>evaluate</code>. A <code>release_data</code> job in CD (<code>laws_ingest</code>, then <code>genie_space</code>, <code>session_memory</code>, <code>trace_setup</code>, <code>eval_dataset</code>; needs the PDF in each target's volume), or a documented one-off setup by an admin. <span class="hw">Recommended: the job.</span></div></li>
+      <li><span class="pill next">Decide</span><div><strong><code>HEAD /</code></strong>: the platform's probe gets 405 since the chat page took <code>GET /</code>. Allowing HEAD on the route is one line.</div></li>
     </ul>
-    <h3>Agent and evaluation (design agreed 6 Nov)</h3>
+    <h3>Do</h3>
     <ul>
-      <li><span class="pill plan">Planned</span><div><strong>The agent</strong> (step 7): <code>RefereeAgent</code> as an MLflow <code>ResponsesAgent</code>, with trace spans and version and session metadata; the Genie routing rule in the system prompt. <span class="hw">Homework: instrument the agent.</span></div></li>
-      <li><span class="pill plan">Planned</span><div><strong>A traced run</strong> (step 8): one question of each type, run as a job. <span class="hw">Homework: a request with meaningful spans and metadata.</span></div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Evaluation</strong> (step 9): a domain judge with a written rubric, a code check, step checks from the traces (search found the expected Law, Genie called only when it should be), results by category, and where the judge disagrees with your review. <span class="hw">Homework: a code check and a domain-specific judge.</span></div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Failure investigation</strong> (step 10): a sanitized trace, the explanation, and a regression row. <span class="hw">Homework: investigate a failure.</span></div></li>
-      <li><span class="pill plan">Planned</span><div><strong>PR <code>week4</code> → <code>week3</code></strong> (step 11), with the trace permissions table. <span class="hw">Homework: the PR with findings and trace permissions.</span></div></li>
+      <li><span class="pill next">You</span><div><strong>Commit</strong> the uncommitted work, grouped by week (never <code>uv.lock</code>).</div></li>
+      <li><span class="pill next">You</span><div><strong>Screenshot</strong> of App trace <code>5fd563505f…</code> in MLflow, and a check that the dashboard renders.</div></li>
+      <li><span class="pill plan">Waiting</span><div><strong>Victor</strong>: the OIDC federation policies and GitHub environments for acc and prd (messaged 7 Dec).</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Your review of the evaluation rows</strong>: <code>review_status</code> and <code>review_note</code> in <code>data/eval/referee_eval.yml</code>. <span class="hw">Homework: a small reviewed dataset.</span></div></li>
+      <li><span class="pill plan">Parked</span><div><strong>PR packaging</strong>: write-up, recording of the App, dashboard and trace, then the Discord post.</div></li>
+    </ul>
+    <h3>Cut for time</h3>
+    <ul>
+      <li><span class="pill plan">Later</span><div>Per-user history (<code>user_id</code> from the Apps proxy); single search against the loop; the Genie prompt against a guardrail; a score gate on the evaluation in CD.</div></li>
     </ul>
     <h3>Other open items</h3>
     <ul>
-      <li><span class="pill plan">Waiting</span><div><strong>PR #2</strong> (weeks 1–2): Maria's fixes pushed 3 Nov, CI passing, waiting for CODEOWNERS approval. <strong>PR #5</strong> (week 3) is stacked on it: merge #2 first, then retarget #5 to <code>main</code> if GitHub doesn't.</div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Retrieval improvements</strong>, measured on the evaluation set: re-ranking, the vector/keyword weights (0.7/0.3), chunk size. Known misses: the DOGSO handball question misses 12.4; the rewritten goalkeeper follow-up ranks 12.4 5th behind Law 14.</div></li>
+      <li><span class="pill plan">Waiting</span><div><strong>PR #2</strong> (weeks 1–2): waiting for CODEOWNERS approval. <strong>PR #5</strong> (week 3) is stacked on it: merge #2 first, then retarget #5 to <code>main</code> if GitHub doesn't.</div></li>
+      <li><span class="pill plan">Planned</span><div><strong>Retrieval improvements</strong>, measured on the evaluation set: re-ranking, the vector/keyword weights (0.7/0.3), chunk size.</div></li>
       <li><span class="pill plan">Planned</span><div><strong>Stage 3:</strong> <code>law_changes</code> from the law changes pages, and its tool <code>get_law_changes</code>.</div></li>
-      <li><span class="pill plan">Watch</span><div><strong><code>psycopg</code> crashes now and then</strong> on serverless while importing (24 Oct, 3 Nov); both passed when re-run. Re-run by hand for now.</div></li>
-      <li><span class="pill plan">Planned</span><div><strong>Databricks VS Code extension</strong> with profile <code>llmops-course</code>.</div></li>
+      <li><span class="pill plan">Watch</span><div><strong><code>psycopg</code> crashes now and then</strong> on serverless while importing; re-run by hand.</div></li>
     </ul>
   </section>
 
   <ol class="tracker" aria-label="Stage status">
-    <li><a href="#stage-7"><span class="tnum">Stage 7 · week 4</span><span class="tname">Agent, tracing, evaluation</span></a><span class="pill next">Building</span></li>
-    <li><a href="#stage-6"><span class="tnum">Stage 6 · week 3</span><span class="tname">Genie and memory built; agent design agreed</span></a><span class="pill done">Built · PR #5</span></li>
-    <li><a href="#later"><span class="tnum">Stages 8–9 · weeks 5–6</span><span class="tname">Deploy, monitor</span></a><span class="pill plan">Planned</span></li>
+    <li><a href="#later"><span class="tnum">Stages 8–9 · weeks 5–6</span><span class="tname">App, CI/CD, monitoring</span></a><span class="pill done">Built on dev</span><span class="pill next">acc → prd</span></li>
+    <li><a href="#stage-7"><span class="tnum">Stage 7 · week 4</span><span class="tname">Agent, tracing, evaluation</span></a><span class="pill done">Built</span></li>
+    <li><a href="#stage-6"><span class="tnum">Stage 6 · week 3</span><span class="tname">Genie, memory, agent design</span></a><span class="pill done">Built · PR #5</span></li>
     <li><a href="#stage-3"><span class="tnum">Stage 3</span><span class="tname">Law changes</span></a><span class="pill plan">Planned</span></li>
     <li><a href="#done"><span class="tnum">Stages 1, 2, 4, 5</span><span class="tname">Parse, split, search, ingest job</span></a><span class="pill done">Built · PR #2</span></li>
   </ol>
@@ -199,7 +205,8 @@ footer { color: var(--muted); font-size: 14px; }
   <div class="part">Reference: stages being built or planned</div>
 
   <section class="stage" id="stage-7">
-    <div class="stage-head"><span class="snum">7</span><h2>Agent, tracing and evaluation</h2><span class="pill next">Building · due 11 Nov</span></div>
+    <div class="stage-head"><span class="snum">7</span><h2>Agent, tracing and evaluation</h2><span class="pill done">Built · 7 Dec</span></div>
+    <div class="status"><p><strong>Status (7 Dec): done</strong>, except step 4 (cut) and step 11 (one PR for weeks 4–6). The domain judge scores 2.57 of 3 on 28 rows (2.32 before answering at the model's default effort); failure write-up in <code>docs/failure_investigation.md</code>; regression rows r26–r28.</p></div>
     <p>Lecture 4 builds the agent as an MLflow <code>ResponsesAgent</code> (course <code>agent.py</code>), traces it, evaluates it with <code>mlflow.genai.evaluate</code> and LLM judges on <code>course_ops.gateway.chat</code>, then logs and registers it. Traces go to the experiment <code>/llmops/adambuckleyjones-dev</code>, which already writes to <code>llmops_otel_spans</code> and the other trace tables in <code>llmops_dev.adambuckleyjones</code> (empty on 4 Nov).</p>
     <p><strong>Homework (due Wed 11 Nov):</strong> instrument the agent, configure its trace destination, and show a request with meaningful spans and version and session metadata; create a small reviewed dataset with a code check and a domain-specific judge with clear expectations; investigate a failure with a sanitized trace, explain it and add a regression case; open a PR with the implementation, evaluation findings and intended trace permissions. Logging and registering the agent (course notebook 4.4) prepares week 5's deployment but isn't required.</p>
     <p><strong>From the lecture 4 slides and the final course code (<code>origin/lecture4-final</code>):</strong></p>
@@ -271,22 +278,21 @@ footer { color: var(--muted); font-size: 14px; }
   </section>
 
   <section class="stage" id="later">
-    <div class="stage-head"><h2>Later stages</h2><span class="pill plan">Planned</span></div>
+    <div class="stage-head"><h2>Stages 8–9 and later</h2><span class="pill done">8–9 built on dev</span></div>
     <div class="tbl">
       <table>
         <thead><tr><th>Stage</th><th>Week</th><th>Work</th></tr></thead>
         <tbody>
-          <tr><td class="sn">8</td><td class="wk">5 · 11 Nov</td><td>The agent and the chat UI in one Databricks App (Maria, 6 Nov), deployed through dev, acc and prd. Check the hourly app shutdown with Victor first. <strong>Homework:</strong> deploy as a Databricks App; configure secret and trace permissions; call the app, verify its answer and inspect the MLflow trace; pre-commit and pytest in CI; acc → prd with OIDC and production approval; stop the app; PR with evidence of a successful run.</td></tr>
-          <tr><td class="sn">9</td><td class="wk">6 · 18 Nov</td><td>Monitoring of traces with the Stage 7 judges on live traffic, the refusal rate, gateway cost. <strong>Homework:</strong> generate app traces and inspect them in MLflow; evaluate production traces ("prices" in the homework: check the lecture); a monitoring dashboard from the live view; explore app logs and metrics.</td></tr>
+          <tr><td class="sn">8</td><td class="wk">5 · 11 Nov</td><td><strong>Done on dev (7 Dec); acc → prd waits on Victor.</strong> The agent and the chat UI in one Databricks App (Maria, 6 Nov), deployed through dev, acc and prd. <strong>Homework:</strong> deploy as a Databricks App; configure secret and trace permissions; call the app, verify its answer and inspect the MLflow trace; pre-commit and pytest in CI; acc → prd with OIDC and production approval; stop the app; PR with evidence of a successful run.</td></tr>
+          <tr><td class="sn">9</td><td class="wk">6 · 18 Nov</td><td><strong>Done on dev (7 Dec).</strong> <code>cites_a_law</code> on every App trace, groundedness on a 10% sample, token cost estimates, a dashboard on the live view, App logs. <strong>Homework:</strong> generate app traces and inspect them in MLflow; evaluate production traces and prices; a monitoring dashboard from the live view; explore app logs and metrics.</td></tr>
           <tr><td class="sn">Later</td><td class="wk"></td><td>Summarise long conversations; possibly a knowledge base distilled from past sessions (Maria, 6 Nov).</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Demo day: 25 Nov.</p>
-  </section>
+      </section>
 
   <section class="stage" id="stage-6">
-    <div class="stage-head"><span class="snum">6</span><h2>Agent with tools and memory</h2><span class="pill done">Built: Genie, memory</span><span class="pill plan">Planned: agent</span></div>
+    <div class="stage-head"><span class="snum">6</span><h2>Agent with tools and memory</h2><span class="pill done">Built</span></div>
     <p>Lecture 3 covers tool calling, tools as custom functions or over MCP (UC functions, Genie) and session memory in Lakebase (<code>LakebaseMemory</code>). Week 3 delivered the Genie space and memory (PR #5); the agent itself is built in week 4 as an MLflow <code>ResponsesAgent</code>, as in lecture 4 (<a href="#stage-7">Stage 7</a>).</p>
     <div class="tbl">
       <table>
