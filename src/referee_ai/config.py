@@ -21,12 +21,14 @@ class ProjectConfig(BaseModel):
     experiment_path: str = Field(..., description="MLflow experiment path for this environment")
     warehouse_id: str = Field(..., description="Warehouse ID")
     lakebase_project_id: str = Field(..., description="Lakebase project ID")
+    lakebase_database: str = Field(..., description="Postgres database for this environment's synced tables and memory")
+    service_principal_id: str = Field(
+        ..., description="Application ID of the deployment service principal of this environment"
+    )
     usage_policy_id: str | None = Field(None, description="Usage policy ID for serverless jobs and pipelines")
     genie_space_id: str | None = Field(None, description="Genie space ID for MCP integration")
-    system_prompt: str = Field(
-        default="You are a helpful AI assistant that helps users find and understand research papers.",
-        description="System prompt for the agent",
-    )
+    system_prompt: str = Field(..., description="System prompt for the agent, read from system_prompt_file")
+    refusal_threshold: float = Field(..., description="Below this top search score the agent refuses without the model")
 
     model_config = {"populate_by_name": True}
 
@@ -54,6 +56,10 @@ class ProjectConfig(BaseModel):
         env_config = config_data[env]
         if "usage_policy_id" in config_data:
             env_config["usage_policy_id"] = config_data["usage_policy_id"]
+        env_config["refusal_threshold"] = config_data["refusal_threshold"]
+        # The prompt lives in its own file, next to the config, so its changes show in git like code
+        prompt_path = Path(config_path).parent / config_data["system_prompt_file"]
+        env_config["system_prompt"] = prompt_path.read_text(encoding="utf-8").strip()
         return cls(**env_config)
 
     @property

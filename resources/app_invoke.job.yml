@@ -1,0 +1,25 @@
+# Grants the App's service principal the UC secrets, starts the App, deploys the uploaded source, asks one question
+# and stops the App: evidence that the deployed agent answers and is traced. Run after `bundle deploy`.
+resources:
+  jobs:
+    app_invoke:
+      name: job-app-invoke-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: app_invoke
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/16_app_invoke.py
+            base_parameters:
+              env: ${bundle.target}
+              app_name: ${resources.apps.referee_agent.name}
+              source_code_path: ${workspace.file_path}/app_deployment
+              genie_space_id: ${resources.genie_spaces.referee_ai_laws.id}
+              git_sha: ${bundle.git.commit}

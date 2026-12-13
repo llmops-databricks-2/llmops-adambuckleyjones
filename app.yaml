@@ -1,0 +1,7 @@
+# Local run of the agent server, with `databricks apps run-local` from the repository root. It reads the UC secrets
+# with your profile, then runs as the agent's service principal like the App. Genie tools are off unless you add
+# GENIE_SPACE_ID. The deployed App takes its command and env from resources/agent_app.yml: keep the two in sync.
+command: ["uv", "run", "start-server"]
+env:
+  - name: ENV
+    value: dev

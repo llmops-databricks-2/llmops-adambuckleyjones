@@ -1,0 +1,20 @@
+# Rebuilds the referee_eval MLflow evaluation dataset from data/eval/referee_eval.yml. Run after changing the spec.
+resources:
+  jobs:
+    eval_dataset:
+      name: job-eval-dataset-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: eval_dataset
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/11_eval_dataset.py
+            base_parameters:
+              env: ${bundle.target}

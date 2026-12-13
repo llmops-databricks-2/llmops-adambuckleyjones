@@ -1,0 +1,287 @@
+{
+  "info": {
+    "state": "OK",
+    "execution_duration_ms": 2221,
+    "tags": {
+      "git_sha": "d213186cc4fd566e6f372398f98e57398f19cf85",
+      "model_version": "local",
+      "mlflow.traceName": "predict"
+    },
+    "metadata": {
+      "environment": "dev",
+      "mlflow.trace.session": "<session id removed>",
+      "mlflow.source.type": "JOB"
+    },
+    "trace_location": {
+      "type": "UC_TABLE_PREFIX",
+      "uc_table_prefix": {
+        "catalog_name": "llmops_dev",
+        "schema_name": "adambuckleyjones",
+        "table_prefix": "llmops"
+      }
+    }
+  },
+  "spans": [
+    {
+      "name": "predict",
+      "span_type": "AGENT",
+      "parent": null,
+      "start_ms": 0,
+      "duration_ms": 2222,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "input": [
+          {
+            "content": "Who won the 2022 World Cup?",
+            "role": "user",
+            "status": null,
+            "type": "message"
+          }
+        ]
+      },
+      "outputs": {
+        "answer": "The IFAB Laws of the Game deal only with the regulations of football – the field, equipment, players, officials, fouls, restart procedures, etc. They do not contain any information about the outcome o …",
+        "custom_outputs": {
+          "refused": false,
+          "search_query": "What are the sections of Law 14 in the Laws of the Game?",
+          "tools_called": [],
+          "top_score": 0.5199
+        }
+      }
+    },
+    {
+      "name": "memory_load",
+      "span_type": "MEMORY",
+      "parent": "predict",
+      "start_ms": 0,
+      "duration_ms": 261,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "session_id": "<session id removed>"
+      },
+      "outputs": [
+        {
+          "role": "user",
+          "content": "The goalkeeper holds the ball in their hands for more than eight seconds. What is the decision?"
+        },
+        {
+          "role": "assistant",
+          "content": "**Decision** – Award a corner kick to the attacking team.\n\n**Sanction** – No disciplinary sanction (no caution or send‑o …"
+        },
+        {
+          "role": "user",
+          "content": "A defender deliberately handles the ball on the goal line to stop a certain goal. What is the sanction and the restart?"
+        },
+        {
+          "role": "assistant",
+          "content": "**Decision** – The defender has committed a *deliberate handball* that denies an obvious goal‑scoring opportunity.\n\n**Sa …"
+        },
+        {
+          "role": "user",
+          "content": "Which sections does Law 14 have?"
+        },
+        {
+          "role": "assistant",
+          "content": "**Law 14 – The Penalty Kick** is divided into the following sections (as given in the 2026/27 Laws of the Game):\n\n| Sect …"
+        }
+      ]
+    },
+    {
+      "name": "rewrite",
+      "span_type": "CHAIN",
+      "parent": "predict",
+      "start_ms": 262,
+      "duration_ms": 491,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "question": "Who won the 2022 World Cup?",
+        "history": "<6 messages, as memory_load>"
+      },
+      "outputs": "What are the sections of Law 14 in the Laws of the Game?"
+    },
+    {
+      "name": "call_llm",
+      "span_type": "CHAT_MODEL",
+      "parent": "rewrite",
+      "start_ms": 262,
+      "duration_ms": 490,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "<system prompt: REWRITE_PROMPT>"
+          },
+          {
+            "role": "user",
+            "content": "The goalkeeper holds the ball in their hands for more than eight seconds. What is the decision?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Decision** – Award a corner kick to the attacking team.\n\n**Sanction** – No disciplinary sanction (no caution or send‑o …"
+          },
+          {
+            "role": "user",
+            "content": "A defender deliberately handles the ball on the goal line to stop a certain goal. What is the sanction and the restart?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Decision** – The defender has committed a *deliberate handball* that denies an obvious goal‑scoring opportunity.\n\n**Sa …"
+          },
+          {
+            "role": "user",
+            "content": "Which sections does Law 14 have?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Law 14 – The Penalty Kick** is divided into the following sections (as given in the 2026/27 Laws of the Game):\n\n| Sect …"
+          },
+          {
+            "role": "user",
+            "content": "Who won the 2022 World Cup?"
+          }
+        ],
+        "tools": false
+      },
+      "outputs": {
+        "content": "What are the sections of Law 14 in the Laws of the Game?",
+        "reasoning_content": "User asks unrelated. But developer instruction: rewrite referee's last question as standalone question about Laws of the Game, keeping details. The last referee's question was: \"Which sections does Law 14 have?\" So rewrite that as standalone question: \"What are the sections of Law 14 in the Laws of the Game?\" Provide only question.",
+        "tool_calls": null
+      }
+    },
+    {
+      "name": "search_laws",
+      "span_type": "RETRIEVER",
+      "parent": "predict",
+      "start_ms": 753,
+      "duration_ms": 578,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "query": "What are the sections of Law 14 in the Laws of the Game?"
+      },
+      "outputs": [
+        {
+          "doc_uri": "Law 1.10, p[50]",
+          "law_number": 1,
+          "score": 0.5199,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 1.12, p[52]",
+          "law_number": 1,
+          "score": 0.5174,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 5.3, p[76]",
+          "law_number": 5,
+          "score": 0.5159,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 1.2, p[45, 46, 47]",
+          "law_number": 1,
+          "score": 0.5143,
+          "page_content": "<Laws text removed>"
+        },
+        {
+          "doc_uri": "Law 2.3, p[56]",
+          "law_number": 2,
+          "score": 0.5142,
+          "page_content": "<Laws text removed>"
+        }
+      ]
+    },
+    {
+      "name": "relevance_guardrail",
+      "span_type": "CHAIN",
+      "parent": "predict",
+      "start_ms": 1331,
+      "duration_ms": 0,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "documents": "<the 5 documents from search_laws>"
+      },
+      "outputs": true
+    },
+    {
+      "name": "answer",
+      "span_type": "CHAIN",
+      "parent": "predict",
+      "start_ms": 1331,
+      "duration_ms": 626,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "documents": "<the 5 documents from search_laws>",
+        "question": "Who won the 2022 World Cup?"
+      },
+      "outputs": [
+        "The IFAB Laws of the Game deal only with the regulations of football – the field, equipment, players, officials, fouls, restart procedures, etc. They do not contain any information about the outcome o …",
+        []
+      ]
+    },
+    {
+      "name": "call_llm",
+      "span_type": "CHAT_MODEL",
+      "parent": "answer",
+      "start_ms": 1332,
+      "duration_ms": 625,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "<system prompt: prompts/referee.txt>"
+          },
+          {
+            "role": "user",
+            "content": "The goalkeeper holds the ball in their hands for more than eight seconds. What is the decision?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Decision** – Award a corner kick to the attacking team.\n\n**Sanction** – No disciplinary sanction (no caution or send‑o …"
+          },
+          {
+            "role": "user",
+            "content": "A defender deliberately handles the ball on the goal line to stop a certain goal. What is the sanction and the restart?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Decision** – The defender has committed a *deliberate handball* that denies an obvious goal‑scoring opportunity.\n\n**Sa …"
+          },
+          {
+            "role": "user",
+            "content": "Which sections does Law 14 have?"
+          },
+          {
+            "role": "assistant",
+            "content": "**Law 14 – The Penalty Kick** is divided into the following sections (as given in the 2026/27 Laws of the Game):\n\n| Sect …"
+          },
+          {
+            "role": "user",
+            "content": "Who won the 2022 World Cup?\n\n<Laws text removed>"
+          }
+        ],
+        "tools": true
+      },
+      "outputs": {
+        "content": "The IFAB Laws of the Game deal only with the regulations of football – the field, equipment, players, officials, fouls, restart procedures, etc. They do not contain any information about the outcome o …",
+        "reasoning_content": "Need to say not covered.",
+        "tool_calls": null
+      }
+    },
+    {
+      "name": "memory_save",
+      "span_type": "MEMORY",
+      "parent": "predict",
+      "start_ms": 1957,
+      "duration_ms": 264,
+      "status": "STATUS_CODE_OK",
+      "inputs": {
+        "question": "Who won the 2022 World Cup?",
+        "answer": "The IFAB Laws of the Game deal only with the regulations of football – the field, equipment, players, officials, fouls,  …"
+      },
+      "outputs": ""
+    }
+  ]
+}

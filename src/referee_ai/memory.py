@@ -28,7 +28,7 @@ class LakebaseMemory:
 
     def connection(self) -> psycopg.Connection:
         """Open a Lakebase connection."""
-        return connect(self.workspace, self.config.lakebase_project_id)
+        return connect(self.workspace, self.config.lakebase_project_id, self.config.lakebase_database)
 
     def ensure_schema(self) -> None:
         """Create the session table and its session_id index. Idempotent."""

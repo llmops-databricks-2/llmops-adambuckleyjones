@@ -1,0 +1,57 @@
+# Gives acc and prd the data the agent needs. Copies the Laws and IFAB FAQ tables from the environment below
+# (notebooks/19_release_data.py), then builds what each environment owns: its Lakebase database and synced tables,
+# the session memory table, the trace grants and the evaluation dataset. CD runs it before the evaluation.
+# In dev it only grants acc and prd read access, as dev is built by hand from the PDF; run it there once.
+resources:
+  jobs:
+    release_data:
+      name: job-release-data-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: release_data
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/19_release_data.py
+            base_parameters:
+              env: ${bundle.target}
+
+        - task_key: not_dev
+          depends_on:
+            - task_key: release_data
+          condition_task:
+            op: NOT_EQUAL
+            left: ${bundle.target}
+            right: dev
+
+        - task_key: synced_tables
+          depends_on:
+            - task_key: not_dev
+              outcome: "true"
+          run_job_task:
+            job_id: ${resources.jobs.synced_tables.id}
+
+        - task_key: session_memory
+          depends_on:
+            - task_key: synced_tables
+          run_job_task:
+            job_id: ${resources.jobs.session_memory.id}
+
+        - task_key: trace_setup
+          depends_on:
+            - task_key: not_dev
+              outcome: "true"
+          run_job_task:
+            job_id: ${resources.jobs.trace_setup.id}
+
+        - task_key: eval_dataset
+          depends_on:
+            - task_key: trace_setup
+          run_job_task:
+            job_id: ${resources.jobs.eval_dataset.id}

@@ -1,0 +1,871 @@
+{
+  "datasets": [
+    {
+      "name": "traces",
+      "displayName": "App traces",
+      "queryLines": [
+        "SELECT *, CAST(refused AS INT) AS refused_flag ",
+        "FROM referee_monitoring_live ",
+        "ORDER BY request_time DESC"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "monitoring",
+      "displayName": "Monitoring",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Referee AI App monitoring\n",
+                "\n",
+                "One row per App trace from `referee_monitoring_live`. Scores come from the monitoring job: `cites_a_law` on every trace, groundedness on a 10% sample (blank when not sampled)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "requests",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "count(trace_id)",
+                      "expression": "COUNT(`trace_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(trace_id)",
+                  "displayName": "Requests"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Requests",
+                "showDescription": true,
+                "description": "App traces"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "latency",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "avg(latency_seconds)",
+                      "expression": "AVG(`latency_seconds`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(latency_seconds)",
+                  "displayName": "Mean latency",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    },
+                    "suffix": " s"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mean latency",
+                "showDescription": true,
+                "description": "Whole request, seconds"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cites",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "avg(cites_a_law)",
+                      "expression": "AVG(`cites_a_law`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(cites_a_law)",
+                  "displayName": "Cites a Law",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cites a Law",
+                "showDescription": true,
+                "description": "Tier 1 code check, all traces"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "grounded",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "avg(grounded)",
+                      "expression": "AVG(`grounded`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(grounded)",
+                  "displayName": "Grounded",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Grounded",
+                "showDescription": true,
+                "description": "Tier 2 judge, sampled traces"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "refused",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "avg(refused_flag)",
+                      "expression": "AVG(`refused_flag`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(refused_flag)",
+                  "displayName": "Refused",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Refused",
+                "showDescription": true,
+                "description": "Relevance guardrail refusals"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "genie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "sum(called_genie)",
+                      "expression": "SUM(`called_genie`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(called_genie)",
+                  "displayName": "Genie calls"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Genie calls",
+                "showDescription": true,
+                "description": "Requests that called Genie"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "errors",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "sum(has_error)",
+                      "expression": "SUM(`has_error`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(has_error)",
+                  "displayName": "Errors"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Errors",
+                "showDescription": true,
+                "description": "Requests with an error span"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "max-latency",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "max(latency_seconds)",
+                      "expression": "MAX(`latency_seconds`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(latency_seconds)",
+                  "displayName": "Slowest request",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    },
+                    "suffix": " s"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Slowest request",
+                "showDescription": true,
+                "description": "Whole request, seconds"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cost-per-request",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "cost_per_1000",
+                      "expression": "AVG(`cost_usd`) * 1000"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "cost_per_1000",
+                  "displayName": "Model cost per 1,000 requests",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Model cost per 1,000 requests",
+                "showDescription": true,
+                "description": "gpt-oss-120b tokens at list price, estimate"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cost-total",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "sum(cost_usd)",
+                      "expression": "SUM(`cost_usd`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(cost_usd)",
+                  "displayName": "Model cost",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 4
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Model cost",
+                "showDescription": true,
+                "description": "gpt-oss-120b tokens at list price, estimate"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "llm-calls",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "avg(llm_call_count)",
+                      "expression": "AVG(`llm_call_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(llm_call_count)",
+                  "displayName": "Model calls per request",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Model calls per request",
+                "showDescription": true,
+                "description": "Rewrite, answer and tool-loop steps"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "requests-per-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "hourly(request_time)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
+                    },
+                    {
+                      "name": "count(trace_id)",
+                      "expression": "COUNT(`trace_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(request_time)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Hour"
+                },
+                "y": {
+                  "fieldName": "count(trace_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Requests"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Requests per hour"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "latency-per-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "hourly(request_time)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
+                    },
+                    {
+                      "name": "avg(latency_seconds)",
+                      "expression": "AVG(`latency_seconds`)"
+                    },
+                    {
+                      "name": "max(latency_seconds)",
+                      "expression": "MAX(`latency_seconds`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(request_time)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Hour"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "avg(latency_seconds)",
+                      "displayName": "Mean (s)"
+                    },
+                    {
+                      "fieldName": "max(latency_seconds)",
+                      "displayName": "Slowest (s)"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latency per hour"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "recent-traces",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "traces",
+                  "fields": [
+                    {
+                      "name": "request_time",
+                      "expression": "`request_time`"
+                    },
+                    {
+                      "name": "latency_seconds",
+                      "expression": "`latency_seconds`"
+                    },
+                    {
+                      "name": "refused",
+                      "expression": "`refused`"
+                    },
+                    {
+                      "name": "top_score",
+                      "expression": "`top_score`"
+                    },
+                    {
+                      "name": "search_count",
+                      "expression": "`search_count`"
+                    },
+                    {
+                      "name": "llm_call_count",
+                      "expression": "`llm_call_count`"
+                    },
+                    {
+                      "name": "input_tokens",
+                      "expression": "`input_tokens`"
+                    },
+                    {
+                      "name": "output_tokens",
+                      "expression": "`output_tokens`"
+                    },
+                    {
+                      "name": "cost_usd",
+                      "expression": "`cost_usd`"
+                    },
+                    {
+                      "name": "called_genie",
+                      "expression": "`called_genie`"
+                    },
+                    {
+                      "name": "cites_a_law",
+                      "expression": "`cites_a_law`"
+                    },
+                    {
+                      "name": "grounded",
+                      "expression": "`grounded`"
+                    },
+                    {
+                      "name": "has_error",
+                      "expression": "`has_error`"
+                    },
+                    {
+                      "name": "is_complete",
+                      "expression": "`is_complete`"
+                    },
+                    {
+                      "name": "trace_id",
+                      "expression": "`trace_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "request_time",
+                    "displayName": "Time"
+                  },
+                  {
+                    "fieldName": "latency_seconds",
+                    "displayName": "Latency (s)"
+                  },
+                  {
+                    "fieldName": "refused",
+                    "displayName": "Refused"
+                  },
+                  {
+                    "fieldName": "top_score",
+                    "displayName": "Top search score"
+                  },
+                  {
+                    "fieldName": "search_count",
+                    "displayName": "Searches"
+                  },
+                  {
+                    "fieldName": "llm_call_count",
+                    "displayName": "Model calls"
+                  },
+                  {
+                    "fieldName": "input_tokens",
+                    "displayName": "Input tokens"
+                  },
+                  {
+                    "fieldName": "output_tokens",
+                    "displayName": "Output tokens"
+                  },
+                  {
+                    "fieldName": "cost_usd",
+                    "displayName": "Cost (USD)"
+                  },
+                  {
+                    "fieldName": "called_genie",
+                    "displayName": "Genie"
+                  },
+                  {
+                    "fieldName": "cites_a_law",
+                    "displayName": "Cites a Law"
+                  },
+                  {
+                    "fieldName": "grounded",
+                    "displayName": "Grounded"
+                  },
+                  {
+                    "fieldName": "has_error",
+                    "displayName": "Error"
+                  },
+                  {
+                    "fieldName": "is_complete",
+                    "displayName": "Complete"
+                  },
+                  {
+                    "fieldName": "trace_id",
+                    "displayName": "Trace id"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recent App traces",
+                "showDescription": true,
+                "description": "Open a trace in the experiment by its id to see the spans"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FCFCFC",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

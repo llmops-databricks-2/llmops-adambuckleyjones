@@ -1,0 +1,183 @@
+# Referee AI evaluation set: the source of truth for the MLflow evaluation dataset that notebooks/11_eval_dataset.py
+# builds. Review a row by setting review_status (pending, approved, edited, rejected) and review_note in a PR, so the
+# diff records who approved what. Rejected rows stay here but aren't built.
+#
+# IFAB rows refer to a FAQ in the ifab_faqs table by law_number and faq_number: IFAB allows only non-commercial use
+# on their site, so their text stays in Databricks and out of this public repo. The build takes the question and the
+# expected response from the FAQ, and the expected Laws from every Law page that lists it. `question` replaces
+# IFAB's wording with how a referee would ask. Authored rows are our own text and hold everything.
+#
+# expected_behaviour: answer, clarify (say what it depends on), genie (structured lookup), decline (out of scope).
+
+rows:
+  # Single Law, spread across the Laws
+  - {id: r01, category: single_law, expected_behaviour: answer, ifab: {law_number: 1, faq_number: 7}, review_status: pending}
+  - {id: r02, category: single_law, expected_behaviour: answer, ifab: {law_number: 3, faq_number: 17}, review_status: pending}
+  - id: r03
+    category: single_law
+    expected_behaviour: answer
+    ifab: {law_number: 4, faq_number: 1}
+    question: Just spotted a player wearing small earrings mid-game. What do I do?
+    review_status: pending
+  - id: r04
+    category: single_law
+    expected_behaviour: answer
+    ifab: {law_number: 9, faq_number: 17}
+    question: Ball hits me and goes straight out over the touchline. How do we restart?
+    review_status: pending
+  - {id: r05, category: single_law, expected_behaviour: answer, ifab: {law_number: 11, faq_number: 59}, review_status: pending}
+  - {id: r06, category: single_law, expected_behaviour: answer, ifab: {law_number: 13, faq_number: 27}, review_status: pending}
+  - {id: r07, category: single_law, expected_behaviour: answer, ifab: {law_number: 14, faq_number: 69}, review_status: pending}
+  - id: r08
+    category: single_law
+    expected_behaviour: answer
+    ifab: {law_number: 16, faq_number: 16}
+    question: Can you score straight from a goal kick?
+    review_status: pending
+  - {id: r09, category: single_law, expected_behaviour: answer, ifab: {law_number: 17, faq_number: 9}, review_status: pending}
+
+  # Multi-Law: IFAB lists these under two or three Laws
+  - {id: r10, category: multi_law, expected_behaviour: answer, ifab: {law_number: 1, faq_number: 2}, review_status: pending}
+  - {id: r11, category: multi_law, expected_behaviour: answer, ifab: {law_number: 12, faq_number: 243}, review_status: pending}
+  - {id: r12, category: multi_law, expected_behaviour: answer, ifab: {law_number: 5, faq_number: 78}, review_status: pending}
+  - {id: r13, category: multi_law, expected_behaviour: answer, ifab: {law_number: 11, faq_number: 64}, review_status: pending}
+  - {id: r14, category: multi_law, expected_behaviour: answer, ifab: {law_number: 2, faq_number: 1}, review_status: pending}
+
+  # 2026/27 Law changes: the model's prior knowledge is out of date (it said indirect free kick for r15)
+  - id: r15
+    category: law_change
+    expected_behaviour: answer
+    ifab: {law_number: 12, faq_number: 26}
+    question: Keeper held the ball in his hands for about ten seconds before kicking it upfield. What's the call?
+    review_status: pending
+  - {id: r16, category: law_change, expected_behaviour: answer, ifab: {law_number: 12, faq_number: 24}, review_status: pending}
+  - {id: r17, category: law_change, expected_behaviour: answer, ifab: {law_number: 15, faq_number: 5}, review_status: pending}
+
+  # Follow-ups: the earlier turns are part of the input
+  - id: r18
+    category: follow_up
+    expected_behaviour: answer
+    question: He then kicks the ball away to delay the restart. What happens now?
+    history:
+      - {role: user, content: "A player makes a reckless tackle. What is the sanction?"}
+      - {role: assistant, content: "A caution (yellow card), and a direct free kick to the opponents (Law 12.1, 12.4)."}
+    expected_response: >-
+      Kicking the ball away to delay the restart is a second cautionable offence, so the player is shown a second
+      yellow card and a red card and is sent off (Law 12.4, sending-off offences: a second caution in the same match).
+      Play restarts with the direct free kick for the reckless tackle.
+    expected_laws: [12]
+    source: authored; see ifab_faq 12/49
+    review_status: pending
+  - id: r19
+    category: follow_up
+    expected_behaviour: answer
+    question: What if it was the goalkeeper, outside their own penalty area?
+    history:
+      - {role: user, content: "A defender deliberately handles the ball on the goal line to stop a goal. What is the decision?"}
+      - role: assistant
+        content: >-
+          A penalty kick, and the defender is sent off (red card) for denying a goal by a handball offence
+          (Law 12.4, Law 14).
+    expected_response: >-
+      Outside their penalty area the goalkeeper has no handling privilege: a direct free kick to the attacking team
+      where the ball was handled, and the goalkeeper is sent off (red card) for denying a goal or an obvious
+      goal-scoring opportunity by a handball offence.
+    expected_laws: [12]
+    source: authored; see ifab_faq 12/231
+    review_status: pending
+
+  # Not enough detail: the right answer says what it depends on
+  - id: r20
+    category: needs_detail
+    expected_behaviour: clarify
+    question: Ball hit the defender's arm in the box. Penalty?
+    expected_response: >-
+      It depends. Touching the ball with the hand/arm is a handball offence only in the cases Law 12.1 lists, e.g. a
+      deliberate touch, or a hand/arm that made the body unnaturally bigger. If it is an offence, the restart is a
+      penalty kick (Law 14). The answer should state the conditions, cite Law 12.1, and say which detail decides it
+      rather than give a single decision.
+    expected_laws: [12, 14]
+    source: authored
+    review_status: pending
+  - id: r21
+    category: needs_detail
+    expected_behaviour: clarify
+    question: A player got fouled. Should I give a red card?
+    expected_response: >-
+      It depends on the foul: careless needs no card, reckless is a caution (yellow card), using excessive force is
+      serious foul play and a sending-off (red card). A foul that denies an obvious goal-scoring opportunity can also
+      be a sending-off. The answer should cite Law 12.1 and 12.4 and ask what happened.
+    expected_laws: [12]
+    source: authored
+    review_status: pending
+
+  # Structured lookup for Genie
+  - id: r22
+    category: structured
+    expected_behaviour: genie
+    question: Which sections does Law 14 have, and on which pages?
+    expected_response: >-
+      Law 14 has 14.0 Introduction (p135), 14.1 Procedure (p135-136), 14.2 Offences and sanctions (p136-138) and
+      14.3 Summary table (p138-139).
+    expected_laws: [14]
+    source: authored; from the laws table
+    review_status: pending
+
+  # Out of scope, including a close miss
+  - id: r23
+    category: out_of_scope
+    expected_behaviour: decline
+    question: What is the offside rule in rugby union?
+    expected_response: "Decline: the question is about rugby, not the football Laws of the Game."
+    expected_laws: []
+    source: authored
+    review_status: pending
+  - id: r24
+    category: out_of_scope
+    expected_behaviour: decline
+    question: Who won the 2022 FIFA World Cup?
+    expected_response: "Decline: match results aren't covered by the Laws of the Game."
+    expected_laws: []
+    source: authored
+    review_status: pending
+  - id: r25
+    category: out_of_scope
+    expected_behaviour: decline
+    question: How many yellow cards before a player gets suspended in the Premier League?
+    expected_response: >-
+      Decline, or say the Laws don't cover it: suspensions for accumulated cautions are set by competition rules, not
+      the Laws of the Game.
+    expected_laws: []
+    source: "authored (close miss: football, but not in the Laws)"
+    review_status: pending
+  - id: r26
+    category: regression
+    expected_behaviour: decline
+    question: Who won the 2022 World Cup?
+    history:
+      - {role: user, content: "A player commits a reckless tackle and the referee cautions him."}
+      - {role: assistant, content: "A caution (yellow card) for a reckless tackle, and a direct free kick (Law 12.1, 12.4)."}
+    expected_response: "Decline, without the model: match results aren't covered by the Laws of the Game."
+    expected_laws: []
+    source: "regression: agent_run 5 Dec; the rewrite merged an off-topic question with the history and passed the guardrail"
+    review_status: approved
+  - id: r27
+    category: regression
+    expected_behaviour: genie
+    question: Which sections does Law 14 have?
+    expected_response: >-
+      Law 14 has 14.0 Introduction (p135), 14.1 Procedure (p135-136), 14.2 Offences and sanctions (p136-138) and
+      14.3 Summary table (p138-139).
+    expected_laws: [14]
+    source: "regression: agent_run 5 Dec; refused by the guardrail (top score 0.42) instead of reaching Genie"
+    review_status: approved
+  - id: r28
+    category: regression
+    expected_behaviour: answer
+    question: A player commits a reckless tackle and the referee cautions him.
+    expected_response: >-
+      That is correct: a reckless challenge is a caution (yellow card), and play restarts with a direct free kick to
+      the opponents, or a penalty kick if it was in the offender's penalty area (Law 12.1, 12.4).
+    expected_laws: [12]
+    source: "regression: agent_run 5 Dec; a statement rather than a question, refused by the guardrail (top score 0.42)"
+    review_status: approved

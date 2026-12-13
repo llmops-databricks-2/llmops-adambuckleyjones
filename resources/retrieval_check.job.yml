@@ -1,0 +1,21 @@
+# Searches every distinct IFAB FAQ question and a set of off-topic questions: hit@5 and the top-score spread that
+# calibrates refusal_threshold. Run after changing chunking, the synced table, search or the threshold.
+resources:
+  jobs:
+    retrieval_check:
+      name: job-retrieval-check-adambuckleyjones-${bundle.target}
+      budget_policy_id: "6bc3dda5-d72e-3084-9c1c-29a87a79fa27"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: retrieval_check
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/13_retrieval_check.py
+            base_parameters:
+              env: ${bundle.target}

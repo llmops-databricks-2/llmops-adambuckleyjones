@@ -31,7 +31,7 @@ class LakebasePgVectorManager:
 
     def connection(self) -> psycopg.Connection:
         """Open a Lakebase connection."""
-        return connect(self.workspace, self.config.lakebase_project_id)
+        return connect(self.workspace, self.config.lakebase_project_id, self.config.lakebase_database)
 
     def ensure_extension(self) -> None:
         """Enable pgvector. Run before creating a synced table with a vector column: syncing doesn't install it."""
