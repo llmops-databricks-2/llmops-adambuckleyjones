@@ -47,10 +47,6 @@
                     {
                       "name": "count(trace_id)",
                       "expression": "COUNT(`trace_id`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -64,9 +60,6 @@
                 "value": {
                   "fieldName": "count(trace_id)",
                   "displayName": "Requests"
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -96,10 +89,6 @@
                     {
                       "name": "avg(latency_seconds)",
                       "expression": "AVG(`latency_seconds`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -121,9 +110,6 @@
                     },
                     "suffix": " s"
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -153,10 +139,6 @@
                     {
                       "name": "avg(cites_a_law)",
                       "expression": "AVG(`cites_a_law`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -177,9 +159,6 @@
                       "places": 0
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -209,10 +188,6 @@
                     {
                       "name": "avg(grounded)",
                       "expression": "AVG(`grounded`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -233,9 +208,6 @@
                       "places": 0
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -265,10 +237,6 @@
                     {
                       "name": "avg(refused_flag)",
                       "expression": "AVG(`refused_flag`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -289,9 +257,6 @@
                       "places": 0
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -321,10 +286,6 @@
                     {
                       "name": "sum(called_genie)",
                       "expression": "SUM(`called_genie`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -338,9 +299,6 @@
                 "value": {
                   "fieldName": "sum(called_genie)",
                   "displayName": "Genie calls"
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -370,10 +328,6 @@
                     {
                       "name": "sum(has_error)",
                       "expression": "SUM(`has_error`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -387,9 +341,6 @@
                 "value": {
                   "fieldName": "sum(has_error)",
                   "displayName": "Errors"
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -419,10 +370,6 @@
                     {
                       "name": "max(latency_seconds)",
                       "expression": "MAX(`latency_seconds`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -444,9 +391,6 @@
                     },
                     "suffix": " s"
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -474,12 +418,8 @@
                   "datasetName": "traces",
                   "fields": [
                     {
-                      "name": "avg(cost_usd)",
-                      "expression": "AVG(`cost_usd`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
+                      "name": "cost_per_1000",
+                      "expression": "AVG(`cost_usd`) * 1000"
                     }
                   ],
                   "disaggregated": false
@@ -491,24 +431,21 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "avg(cost_usd)",
-                  "displayName": "Model cost per request",
+                  "fieldName": "cost_per_1000",
+                  "displayName": "Model cost per 1,000 requests",
                   "format": {
                     "type": "number-currency",
                     "currencyCode": "USD",
                     "decimalPlaces": {
                       "type": "max",
-                      "places": 4
+                      "places": 2
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Model cost per request",
+                "title": "Model cost per 1,000 requests",
                 "showDescription": true,
                 "description": "gpt-oss-120b tokens at list price, estimate"
               }
@@ -533,10 +470,6 @@
                     {
                       "name": "sum(cost_usd)",
                       "expression": "SUM(`cost_usd`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -558,9 +491,6 @@
                       "places": 4
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
@@ -590,10 +520,6 @@
                     {
                       "name": "avg(llm_call_count)",
                       "expression": "AVG(`llm_call_count`)"
-                    },
-                    {
-                      "name": "hourly(request_time)",
-                      "expression": "DATE_TRUNC(\"HOUR\", `request_time`)"
                     }
                   ],
                   "disaggregated": false
@@ -614,9 +540,6 @@
                       "places": 1
                     }
                   }
-                },
-                "period": {
-                  "fieldName": "hourly(request_time)"
                 }
               },
               "frame": {
